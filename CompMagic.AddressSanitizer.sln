@@ -1,0 +1,22 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompMagic.AddressSanitizer", "CompMagic.AddressSanitizer\CompMagic.AddressSanitizer.csproj", "{1C4557FD-C4B4-4BBE-9C7C-92113A84A0F0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CompMagic.AddressSanitizer.Tests", "CompMagic.AddressSanitizer.Tests\CompMagic.AddressSanitizer.Tests.csproj", "{70F92EEC-849F-4395-8B19-3064919C7B0C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{1C4557FD-C4B4-4BBE-9C7C-92113A84A0F0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1C4557FD-C4B4-4BBE-9C7C-92113A84A0F0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1C4557FD-C4B4-4BBE-9C7C-92113A84A0F0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1C4557FD-C4B4-4BBE-9C7C-92113A84A0F0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70F92EEC-849F-4395-8B19-3064919C7B0C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70F92EEC-849F-4395-8B19-3064919C7B0C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70F92EEC-849F-4395-8B19-3064919C7B0C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70F92EEC-849F-4395-8B19-3064919C7B0C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
