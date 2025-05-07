@@ -26,7 +26,9 @@ public class AddressSanitizer
         OriginalSource = sanitizableAddress;
         try
         {
-            _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValueMarkers, Options.ValidCharacterExpression);;
+            _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValueMarkers, Options.ValidCharacterExpression);
+            sanitizedAddress = _componentParser.Parse() as TSanitizedAddress;
+            return new SanitizerResult(true, null);
         }
         catch (InvalidOperationException e)
         {
@@ -35,7 +37,7 @@ public class AddressSanitizer
                 $"Failed to parse address {originalSourceToString()}. The following error occured: {e.Message}");
         }
         
-        throw new NotImplementedException();
+        
     }
 
     public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string city, string state, string zipCode, string country, out TSanitizedAddress? sanitizedAddress)

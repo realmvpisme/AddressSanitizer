@@ -190,10 +190,8 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "ROAD",
             City = "HARRISON",
             StateCode =  State.AR,
-            State = "ARKANSAS",
             ZipCode = 72601,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "2594 B OLD BERGMAN ROAD, HARRISON, ARKANSAS 72601, UNITED STATES OF AMERICA"
         };
         
@@ -219,11 +217,9 @@ public sealed class AddressSanitizerTests
             Unit = "LAUNDRY",
             City = "JOLIET",
             StateCode = State.IL,
-            State = "ILLINOIS",
             ZipCode = 60435,
             CountryCode = Country.US,
             Formatted = "2359 WHITE BIRCH LANE, FLOOR 3, LAUNDRY, JOLIET, ILLINOIS 60435, UNITED STATES OF AMERICA",
-            Country = "UNITED STATES OF AMERICA"
         };
         
         Assert.IsTrue(results.Success);
@@ -247,11 +243,9 @@ public sealed class AddressSanitizerTests
             Floor = 1,
             Unit = "APT A",
             City = "THOMPSON FALLS",
-            State = "MONTANA",
             StateCode = State.MT,
             ZipCode = 59873,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "451 MOUNT SILCOX DRIVE, BUILDING 2, FLOOR 1, APT A, THOMPSON FALLS, MONTANA 59873, UNITED STATES OF AMERICA"
         };
 
@@ -275,11 +269,9 @@ public sealed class AddressSanitizerTests
             Floor = 21,
             Unit =  "SUITE 2222",
             City = "BALTIMORE",
-            State = "MARYLAND",
             StateCode = State.MD,
             ZipCode = 21202,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "200 SAINT PAUL PLACE, FLOOR 21, SUITE 2222, BALTIMORE, MARYLAND 21202, UNITED STATES OF AMERICA"
         };
 
@@ -304,10 +296,8 @@ public sealed class AddressSanitizerTests
             Street = "HC 33",
             City = "COMPTON",
             StateCode = State.AR,
-            State = "ARKANSAS",
             ZipCode = 72624,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "BOX 39 HC 33, COMPTON, ARKANSAS 72624, UNITED STATES OF AMERICA"
         };
 
@@ -332,10 +322,8 @@ public sealed class AddressSanitizerTests
             Floor = 1,
             City = "RIVERDALE",
             StateCode = State.IL,
-            State = "ILLINOIS",
             ZipCode = 60406,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "13925 SOUTH SCHOOL STREET, FLOOR 1, RIVERDALE, ILLINOIS 60406, UNITED STATES OF AMERICA"
 
         };
@@ -360,10 +348,8 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "STREET",
             City = "RIVERDALE",
             StateCode = State.IL,
-            State = "ILLINOIS",
             ZipCode = 60406,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "13925 SOUTH SCHOOL STREET, RIVERDALE, ILLINOIS 60406, UNITED STATES OF AMERICA"
         };
 
@@ -385,10 +371,8 @@ public sealed class AddressSanitizerTests
             Unit = "2-105",
             City = "MARCO ISLAND",
             StateCode = State.FL,
-            State = "FLORIDA",
             ZipCode = 34145,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "56 GREENBRIER STREET, 2-105, MARCO ISLAND, FLORIDA 34145, UNITED STATES OF AMERICA"
         };
 
@@ -411,10 +395,8 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "STREET",
             City = "MONTURA RANCHES",
             StateCode = State.FL,
-            State = "FLORIDA",
             ZipCode = 33440,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "835 SOUTH ORANGE STREET, MONTURA RANCHES, FLORIDA 33440, UNITED STATES OF AMERICA"
         };
 
@@ -440,10 +422,8 @@ public sealed class AddressSanitizerTests
             Unit = "APT B",
             City = "HARLOWTON",
             StateCode = State.MT,
-            State = "MONTANA",
             ZipCode = 59036,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "17 A AVENUE SOUTH, FLOOR 2, APT B, HARLOWTON, MONTANA 59036, UNITED STATES OF AMERICA"
         };
 
@@ -466,10 +446,8 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "AVENUE",
             City = "DE WITT",
             StateCode = State.AR,
-            State = "ARKANSAS",
             ZipCode = 72042,
             CountryCode = Country.US,
-            Country = "UNITED STATES OF AMERICA",
             Formatted = "312 1/2 EAST HALIBURTON AVENUE, DE WITT, ARKANSAS 72042, UNITED STATES OF AMERICA"
         };
 
@@ -493,10 +471,8 @@ public void SanitizeAddress_Success_12()
         StreetSuffix = "STREET",
         City = "CAPE CORAL",
         StateCode = State.FL,
-        State = "FLORIDA",
         ZipCode = 33990,
         CountryCode = Country.US,
-        Country = "UNITED STATES OF AMERICA",
         Formatted = "1023 SOUTHEAST 11TH STREET, CAPE CORAL, FLORIDA 33990, UNITED STATES OF AMERICA"
     };
 
@@ -519,10 +495,8 @@ public void SanitizeAddress_Success_13()
         StreetSuffix = "STREET",
         City = "SILOAM SPRINGS",
         StateCode = State.AR,
-        State = "ARKANSAS",
         ZipCode = 72761,
         CountryCode = Country.US,
-        Country = "UNITED STATES OF AMERICA",
         Formatted = "116 1/2 SOUTH BROADWAY STREET, SILOAM SPRINGS, ARKANSAS 72761, UNITED STATES OF AMERICA"
     };
 
@@ -545,10 +519,8 @@ public void SanitizeAddress_Success_14()
         Building = "B",
         City = "STUTTGART",
         StateCode = State.AR,
-        State = "ARKANSAS",
         ZipCode = 72160,
         CountryCode = Country.US,
-        Country = "UNITED STATES OF AMERICA",
         Formatted = "7 D AND J ROAD, BUILDING B, STUTTGART, ARKANSAS 72160, UNITED STATES OF AMERICA"
     };
 
@@ -570,10 +542,8 @@ public void SanitizeAddress_Success_15()
         StreetSuffix = "DRIVE",
         City = "BELLA VISTA",
         StateCode = State.AR,
-        State = "ARKANSAS",
         ZipCode = 72715,
         CountryCode = Country.US,
-        Country = "UNITED STATES OF AMERICA",
         Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
     };
 

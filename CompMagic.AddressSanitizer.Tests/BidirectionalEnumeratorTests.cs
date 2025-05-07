@@ -9,14 +9,14 @@ namespace CompMagic.AddressSanitizer.Tests;
 [TestClass]
 public class BidirectionalEnumeratorTests
 {
-    private IEnumerable<string> _colorEnumerable;
-    private IEnumerable<BidirectionalColorTest> _colorEnumerable2;
-    private IEnumerable<AddressComponent<string>> _addressEnumerable;
+    private IEnumerable<string?> _colorEnumerable = [];
+    private IEnumerable<BidirectionalColorTest> _colorEnumerable2 = [];
+    private IEnumerable<AddressComponent<string>> _addressEnumerable = [];
 
     [TestInitialize]
     public void Initialize()
     {
-        _colorEnumerable = new List<string> { "RED", "BLUE", "YELLOW", "ORANGE", "GREEN", "INDIGO" };
+        _colorEnumerable = new List<string?> { "RED", "BLUE", "YELLOW", "ORANGE", "GREEN", "INDIGO" };
 
         _colorEnumerable2 = new List<BidirectionalColorTest>
         {
@@ -321,5 +321,5 @@ public class BidirectionalEnumeratorTests
 
 internal class BidirectionalColorTest
 {
-    public string Color { get; set; }
+    public required string Color { get; set; }
 }

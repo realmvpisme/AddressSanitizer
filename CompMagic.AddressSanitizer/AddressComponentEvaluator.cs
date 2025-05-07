@@ -4,6 +4,7 @@ using CompMagic.AddressSanitizer.Models;
 using System.Text.RegularExpressions;
 using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
+using CompMagic.AddressSanitizer.Resources.StreetSuffixTranslations;
 
 namespace CompMagic.AddressSanitizer;
 
@@ -87,7 +88,7 @@ internal class AddressComponentEvaluator
             var regex = new Regex("^[0-9]{5}$");
             var regexMatch = regex.IsMatch(currentSourceComponent.Value);
             return regexMatch;
-        }, 2);
+        }, 1);
 
         addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
         {
@@ -137,8 +138,40 @@ internal class AddressComponentEvaluator
         addEvaluationCriteria(AddressComponentType.City, (currentSourceComponent, allSourceComponents) =>
         {
             var sourceComponentEnumerator = allSourceComponents.GetBidirectionalEnumerator();
-            _ = sourceComponentEnumerator.FindNext(x => EnumExtensions.TryParseValueThenDisplayName(x.Value, true))
+            sourceComponentEnumerator.FindNext(x =>
+                EnumExtensions.IsDeclaredByValueOrDisplayName<State>(x.Value, true));
+
+            return sourceComponentEnumerator.CurrentIndex != null &&
+                   currentSourceComponent.Index < sourceComponentEnumerator.CurrentIndex;
+
         }, 1);
+
+        #endregion
+
+        #region StreetSuffix
+
+        addEvaluationCriteria(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
+        {
+            var streetSuffixes = StreetSuffixTranslationResource.GetAllStreetSuffixes();
+
+            return streetSuffixes.ContainsKey(currentSourceComponent.Value) ||
+                   streetSuffixes.Values.Any(x => x.Any(v => v.Equals(currentSourceComponent.Value)));
+        }, 1);
+
+        addEvaluationCriteria(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
+        {
+            var sourceComponentEnumerator = allSourceComponents.GetBidirectionalEnumerator();
+            sourceComponentEnumerator.FindNext(x =>
+                EnumExtensions.IsDeclaredByValueOrDisplayName<State>(x.Value, true));
+
+            return sourceComponentEnumerator.CurrentIndex != null &&
+                   currentSourceComponent.Index < sourceComponentEnumerator.CurrentIndex;
+        }, 1);
+
+        //addEvaluationCriteria(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
+        //{
+
+        //});
 
         #endregion
 

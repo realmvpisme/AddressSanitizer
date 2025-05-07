@@ -1,26 +1,27 @@
 using System.Text;
 using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Interfaces;
 
 namespace CompMagic.AddressSanitizer.Components;
 
 public class SanitizedAddress : ISanitizedAddress
 {
-    public required string HouseNumber { get; set; }
+    public string HouseNumber { get; set; }
     public StreetDirection? StreetDirectionPrefix { get; set; }
-    public required string Street { get; set; }
+    public string Street { get; set; }
     public StreetDirection? StreetDirectionSuffix { get; set; }
     public string? StreetSuffix { get; set; }
     public string? Unit { get; set; }
     public string? Building { get; set; }
     public int? Floor { get; set; }
-    public required string City { get; set; }
+    public string City { get; set; }
     public State StateCode { get; set; }
-    public required string State { get; set; }
+    public string State => StateCode.GetDisplayName().ToUpper();
     public int ZipCode { get; set; }
     public Country CountryCode { get; set; }
-    public required string Country { get; set; }
-    public required string Formatted { get; set; }
+    public string Country => CountryCode.GetDisplayName().ToUpper();
+    public string Formatted { get; set; }
     public string ToApiQueryString()
     {
         var stringArray = ToStringArray();
