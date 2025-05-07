@@ -2,6 +2,11 @@ namespace CompMagic.AddressSanitizer.Components;
 
 public struct AddressSubComponent
 {
-    public char Character { get; set; }
-    public int CharacterIndex { get; set; }
+    public AddressSubComponent(char character, int characterIndex)
+    {
+        Character = character;
+        CharacterIndex = characterIndex;
+    }
+    public char Character { get; }
+    public int CharacterIndex { get; }
 }

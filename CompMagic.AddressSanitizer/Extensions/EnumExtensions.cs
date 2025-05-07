@@ -80,5 +80,4 @@ internal static class EnumExtensions
         parsedValue = default;
         return false;
     }
-
 }

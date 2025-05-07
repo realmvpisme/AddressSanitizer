@@ -1,0 +1,147 @@
+﻿using CompMagic.AddressSanitizer.Components;
+using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Models;
+using System.Text.RegularExpressions;
+using CompMagic.AddressSanitizer.Extensions;
+using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
+
+namespace CompMagic.AddressSanitizer;
+
+internal class AddressComponentEvaluator
+{
+    public static Dictionary<AddressComponentType, List<ComponentEvaluation>> EvaluationCriteria { get; }
+
+    static AddressComponentEvaluator()
+    {
+        EvaluationCriteria = new Dictionary<AddressComponentType, List<ComponentEvaluation>>();
+        buildEvaluationCriteria();
+    }
+    public AddressComponentEvaluator(Dictionary<AddressComponentType, List<string>> valueMarkers)
+    {
+        ValueMarkers = valueMarkers;   
+    }
+
+    public List<ComponentEvaluationScore> EvaluateTargetPotential(AddressComponentType targetType, List<ParseableAddressComponent> sourceComponents)
+    {
+        var results = new List<ComponentEvaluationScore>();
+        var evaluationCriteria = EvaluationCriteria.GetValueOrDefault(targetType);;
+        if (evaluationCriteria == null)
+        {
+            foreach (var sourceComponent in sourceComponents)
+            {
+                results.Add(new ComponentEvaluationScore
+                {
+                    SourceComponent = sourceComponent,
+                    TargetConfidenceScore = new TargetEvaluationScore(targetType, 0)
+                });;
+            }
+
+            return results;
+        }
+        
+        foreach (var currentSourceComponent in sourceComponents)
+        {
+            int finalScore = 0;
+            foreach (var criteria in evaluationCriteria)
+            {
+                var evaluateToAffirmative = criteria.EvaluationExpression.Invoke(currentSourceComponent, sourceComponents);
+                
+                if (evaluateToAffirmative)
+                {
+                    finalScore += criteria.AffirmativeScore;
+                }
+                
+            }
+            results.Add(new ComponentEvaluationScore
+            {
+               SourceComponent = currentSourceComponent,
+               TargetConfidenceScore = new TargetEvaluationScore(targetType, finalScore)
+            }); 
+        }
+        
+        return results;
+    }
+    
+    public Dictionary<AddressComponentType, List<string>> ValueMarkers { get; }
+
+    static void addEvaluationCriteria(AddressComponentType componentType,
+       EvaluationCallback evaluationExpression, int affirmativeScore)
+
+    {
+        if (EvaluationCriteria.ContainsKey(componentType))
+        {
+            EvaluationCriteria[componentType].Add(new ComponentEvaluation(evaluationExpression, affirmativeScore));
+        }
+        else
+        {
+            EvaluationCriteria.Add(componentType,
+                [new ComponentEvaluation(evaluationExpression, affirmativeScore)]);
+        }
+    }
+ 
+    static void buildEvaluationCriteria()
+    {
+        #region Zip Code
+        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
+        {
+            var regex = new Regex("^[0-9]{5}$");
+            var regexMatch = regex.IsMatch(currentSourceComponent.Value);
+            return regexMatch;
+        }, 2);
+
+        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
+        {
+            var medianSubComponentIndex = allSourceComponents.GetMedianSubcomponentIndex();
+            return currentSourceComponent.SubComponents.First().CharacterIndex > medianSubComponentIndex;
+        }, 1);
+
+        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
+        {
+            var regex = new Regex("^[0-9]{5}-[0-9]*$");
+            var regexMatch = regex.IsMatch(currentSourceComponent.Value);
+            return regexMatch;
+        }, 1);
+
+        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.ZipCode, 1);
+        #endregion
+
+        #region Country 
+
+        addEvaluationCriteria(AddressComponentType.Country, (currentSourceComponent, allSourceComponents) =>
+        {
+            var parseSuccess = EnumExtensions.TryParseValueThenDisplayName(currentSourceComponent.Value, true, out Country _);
+            return parseSuccess;
+        }, 1);
+
+        addEvaluationCriteria(AddressComponentType.Country, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.Country, 1);
+
+        #endregion
+
+
+        #region State
+
+        addEvaluationCriteria(AddressComponentType.State, (currentSourceComponent, allSourceComponents) =>
+        {
+            var parseSuccess =
+                EnumExtensions.TryParseValueThenDisplayName(currentSourceComponent.Value, true, out State _);
+            return parseSuccess;
+        }, 1);
+
+        addEvaluationCriteria(AddressComponentType.State, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.State, 1);
+
+        #endregion
+
+        #region City 
+
+        addEvaluationCriteria(AddressComponentType.City, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.City, 1);
+        addEvaluationCriteria(AddressComponentType.City, (currentSourceComponent, allSourceComponents) =>
+        {
+            var sourceComponentEnumerator = allSourceComponents.GetBidirectionalEnumerator();
+            _ = sourceComponentEnumerator.FindNext(x => EnumExtensions.TryParseValueThenDisplayName(x.Value, true))
+        }, 1);
+
+        #endregion
+
+
+    }
+}

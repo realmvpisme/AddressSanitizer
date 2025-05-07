@@ -1,6 +1,6 @@
 namespace CompMagic.AddressSanitizer.Enums;
 
-internal enum AddressComponentType
+public enum AddressComponentType
 {
     HouseNumber,
     StreetDirectionPrefix,
