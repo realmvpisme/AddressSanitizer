@@ -6,7 +6,7 @@ namespace CompMagic.AddressSanitizer.Components;
 
 internal class ParseableAddressComponent : AddressComponent<string>
 {
-    public List<TargetEvaluationScore> TargetEvaluationScores { get; set; } = [];
+    public SortedSet<TargetEvaluationScore> TargetEvaluationScores { get; set; } = [];
    public ParseableAddressComponent(string value, List<AddressSubComponent> subComponents, AddressComponentType sourceType, int index) : base(value, index, subComponents)
    {
       SourceType = sourceType;

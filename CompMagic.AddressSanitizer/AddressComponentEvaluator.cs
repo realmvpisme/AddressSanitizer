@@ -25,7 +25,8 @@ internal class AddressComponentEvaluator
     public List<ComponentEvaluationScore> EvaluateTargetPotential(AddressComponentType targetType, List<ParseableAddressComponent> sourceComponents)
     {
         var results = new List<ComponentEvaluationScore>();
-        var evaluationCriteria = EvaluationCriteria.GetValueOrDefault(targetType);;
+        var evaluationCriteria = EvaluationCriteria.GetValueOrDefault(targetType);
+
         if (evaluationCriteria == null)
         {
             foreach (var sourceComponent in sourceComponents)
@@ -65,7 +66,7 @@ internal class AddressComponentEvaluator
     
     public Dictionary<AddressComponentType, List<string>> ValueMarkers { get; }
 
-    static void addEvaluationCriteria(AddressComponentType componentType,
+    public static void AddEvaluationScenario(AddressComponentType componentType,
        EvaluationCallback evaluationExpression, int affirmativeScore)
 
     {
@@ -83,59 +84,48 @@ internal class AddressComponentEvaluator
     static void buildEvaluationCriteria()
     {
         #region Zip Code
-        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
+        AddEvaluationScenario(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
         {
             var regex = new Regex("^[0-9]{5}$");
             var regexMatch = regex.IsMatch(currentSourceComponent.Value);
             return regexMatch;
         }, 1);
 
-        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
+        AddEvaluationScenario(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
         {
             var medianSubComponentIndex = allSourceComponents.GetMedianSubcomponentIndex();
             return currentSourceComponent.SubComponents.First().CharacterIndex > medianSubComponentIndex;
         }, 1);
 
-        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
+        AddEvaluationScenario(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) =>
         {
             var regex = new Regex("^[0-9]{5}-[0-9]*$");
             var regexMatch = regex.IsMatch(currentSourceComponent.Value);
             return regexMatch;
         }, 1);
 
-        addEvaluationCriteria(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.ZipCode, 1);
+        AddEvaluationScenario(AddressComponentType.ZipCode, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.ZipCode, 1);
         #endregion
 
         #region Country 
 
-        addEvaluationCriteria(AddressComponentType.Country, (currentSourceComponent, allSourceComponents) =>
-        {
-            var parseSuccess = EnumExtensions.TryParseValueThenDisplayName(currentSourceComponent.Value, true, out Country _);
-            return parseSuccess;
-        }, 1);
-
-        addEvaluationCriteria(AddressComponentType.Country, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.Country, 1);
+        AddEvaluationScenario(AddressComponentType.Country, (currentSourceComponent, allSourceComponents) => EnumExtensions.IsDeclaredByValueOrDisplayName<Country>(currentSourceComponent.Value, true), 1);
+        AddEvaluationScenario(AddressComponentType.Country, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.Country, 1);
 
         #endregion
 
 
         #region State
 
-        addEvaluationCriteria(AddressComponentType.State, (currentSourceComponent, allSourceComponents) =>
-        {
-            var parseSuccess =
-                EnumExtensions.TryParseValueThenDisplayName(currentSourceComponent.Value, true, out State _);
-            return parseSuccess;
-        }, 1);
-
-        addEvaluationCriteria(AddressComponentType.State, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.State, 1);
+        AddEvaluationScenario(AddressComponentType.State, (currentSourceComponent, allSourceComponents) => EnumExtensions.IsDeclaredByValueOrDisplayName<State>(currentSourceComponent.Value, true), 1);
+        AddEvaluationScenario(AddressComponentType.State, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.State, 1);
 
         #endregion
 
         #region City 
 
-        addEvaluationCriteria(AddressComponentType.City, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.City, 1);
-        addEvaluationCriteria(AddressComponentType.City, (currentSourceComponent, allSourceComponents) =>
+        AddEvaluationScenario(AddressComponentType.City, (currentSourceComponent, allSourceComponents) => currentSourceComponent.SourceType == AddressComponentType.City, 1);
+        AddEvaluationScenario(AddressComponentType.City, (currentSourceComponent, allSourceComponents) =>
         {
             var sourceComponentEnumerator = allSourceComponents.GetBidirectionalEnumerator();
             sourceComponentEnumerator.FindNext(x =>
@@ -150,7 +140,7 @@ internal class AddressComponentEvaluator
 
         #region StreetSuffix
 
-        addEvaluationCriteria(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
+        AddEvaluationScenario(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
         {
             var streetSuffixes = StreetSuffixTranslationResource.GetAllStreetSuffixes();
 
@@ -158,7 +148,7 @@ internal class AddressComponentEvaluator
                    streetSuffixes.Values.Any(x => x.Any(v => v.Equals(currentSourceComponent.Value)));
         }, 1);
 
-        addEvaluationCriteria(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
+        AddEvaluationScenario(AddressComponentType.StreetSuffix, (currentSourceComponent, allSourceComponents) =>
         {
             var sourceComponentEnumerator = allSourceComponents.GetBidirectionalEnumerator();
             sourceComponentEnumerator.FindNext(x =>
@@ -175,6 +165,14 @@ internal class AddressComponentEvaluator
 
         #endregion
 
+        #region HouseNumber
+
+        AddEvaluationScenario(AddressComponentType.HouseNumber, (currentSourceComponent, allSourceComponents) => Regex.IsMatch(currentSourceComponent.Value, "[0-9]+"), 1);
+        AddEvaluationScenario(AddressComponentType.HouseNumber, (currentSourceComponent, allSourceComponents) => Regex.IsMatch(currentSourceComponent.Value, "\\d+\\/\\d+"), 1);
+        AddEvaluationScenario(AddressComponentType.HouseNumber, (currentSourceComponent, allSourceComponents) => Regex.IsMatch(currentSourceComponent.Value, "[A-Z]{1}"), 1);
+        AddEvaluationScenario(AddressComponentType.HouseNumber, (currentSourceComponent, allSourceComponents) => currentSourceComponent.Index == 0 || currentSourceComponent.Index == 1 || currentSourceComponent.Index == 2, 1);
+
+        #endregion
 
     }
 }

@@ -1,6 +1,7 @@
 using System.Text;
 using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 
@@ -30,14 +31,12 @@ public class AddressSanitizer
             sanitizedAddress = _componentParser.Parse() as TSanitizedAddress;
             return new SanitizerResult(true, null);
         }
-        catch (InvalidOperationException e)
+        catch (AddressSanitizerException e)
         {
             sanitizedAddress = null;
             return new SanitizerResult(false,
                 $"Failed to parse address {originalSourceToString()}. The following error occured: {e.Message}");
         }
-        
-        
     }
 
     public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string city, string state, string zipCode, string country, out TSanitizedAddress? sanitizedAddress)

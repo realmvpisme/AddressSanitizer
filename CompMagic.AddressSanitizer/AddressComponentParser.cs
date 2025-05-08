@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
@@ -24,22 +25,31 @@ internal class AddressComponentParser
         setComponentValues(sanitizableAddress.HouseNumber, AddressComponentType.HouseNumber);
         setComponentValues(sanitizableAddress.StreetDirectionPrefix, AddressComponentType.StreetDirectionPrefix);
         if (string.IsNullOrEmpty(sanitizableAddress.Street))
-            throw new InvalidOperationException("StreetName cannot be null or empty");
+            throw new AddressSanitizerException("StreetName cannot be null or empty");
         setComponentValues(sanitizableAddress.Street, AddressComponentType.StreetName);
+
         setComponentValues(sanitizableAddress.StreetDirectionSuffix, AddressComponentType.StreetDirectionSuffix);
+
+        setComponentValues(sanitizableAddress.Unit, AddressComponentType.Unit);
+
+        setComponentValues(sanitizableAddress.Building, AddressComponentType.Building);
+
+        setComponentValues(sanitizableAddress.Floor, AddressComponentType.Floor);
+
+
         if (string.IsNullOrEmpty(sanitizableAddress.City))
-            throw new InvalidOperationException("City cannot be null or empty");
+            throw new AddressSanitizerException("City cannot be null or empty");
         setComponentValues(sanitizableAddress.City, AddressComponentType.City);
 
         if (string.IsNullOrEmpty(sanitizableAddress.State))
-            throw new InvalidOperationException("State cannot be null or empty");
+            throw new AddressSanitizerException("State cannot be null or empty");
         setComponentValues(sanitizableAddress.State, AddressComponentType.State);
         if (string.IsNullOrEmpty(sanitizableAddress.ZipCode))
-            throw new InvalidOperationException("Zip code cannot be null or empty");
+            throw new AddressSanitizerException("Zip code cannot be null or empty");
         setComponentValues(sanitizableAddress.ZipCode, AddressComponentType.ZipCode);
 
         if (string.IsNullOrEmpty(sanitizableAddress.Country))
-            throw new InvalidOperationException("Country cannot be null or empty");
+            throw new AddressSanitizerException("Country cannot be null or empty");
     }
 
     public AddressComponentEvaluator Evaluator { get; }
@@ -66,7 +76,16 @@ internal class AddressComponentParser
     {
         // ReSharper disable once UseObjectOrCollectionInitializer - Makes Debugging very difficult.
         var result = new SanitizedAddress();
-        result.HouseNumber = parseTargetValue(AddressComponentType.HouseNumber, x => x);
+        result.HouseNumber = parseTargetValue<string, ParseableAddressComponent>(AddressComponentType.HouseNumber, x =>
+        {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+            if (string.IsNullOrEmpty(combinedString))
+            {
+                throw new AddressSanitizerException($"Failed to parse HouseNumber.");
+            }
+
+            return combinedString;
+        });
 
         result.StreetDirectionPrefix = parseTargetValue<StreetDirection?, ParseableAddressComponent>(
             AddressComponentType.StreetDirectionPrefix, x =>
@@ -77,10 +96,28 @@ internal class AddressComponentParser
                 return parseResults.Value.Direction;
             });
 
-        result.Street = parseTargetValue(AddressComponentType.StreetName, x => x);
+        result.Street = parseTargetValue<string, ParseableAddressComponent>(AddressComponentType.StreetName, x =>
+        {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+            if (string.IsNullOrEmpty(combinedString))
+            {
+                throw new AddressSanitizerException("Failed to parse Street.");
+            }
 
-        result.StreetSuffix = parseTargetValue(AddressComponentType.StreetSuffix,
-            x => StreetSuffixTranslationResource.GetStreetTranslation(x) ?? x);
+            return combinedString;
+        });
+
+        result.StreetSuffix = parseTargetValue<string?, ParseableAddressComponent>(AddressComponentType.StreetSuffix,
+            x =>
+            {
+                var combinedString = string.Join(" ", x.Select(y => y.Value));
+                if (string.IsNullOrEmpty(combinedString))
+                {
+                    return null;
+                }
+
+                return StreetSuffixTranslationResource.GetStreetTranslation(combinedString) ?? combinedString;
+            });
 
         result.StreetDirectionSuffix = parseTargetValue<StreetDirection?, ParseableAddressComponent>(
             AddressComponentType.StreetDirectionSuffix, x =>
@@ -91,35 +128,59 @@ internal class AddressComponentParser
                 return parseResults.Value.Direction;
             });
 
-        result.Unit = parseTargetValue(AddressComponentType.Unit, x => x);
-
-        result.Building = parseTargetValue(AddressComponentType.Building, x => x);
-
-        result.Floor = parseTargetValue<int?>(AddressComponentType.Floor, x =>
+        result.Unit = parseTargetValue<string?, ParseableAddressComponent>(AddressComponentType.Unit, x =>
         {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+
+            if (string.IsNullOrEmpty(combinedString))
+            {
+                return null;
+            }
+
+            return combinedString;
+        });
+
+        result.Building = parseTargetValue<string?, ParseableAddressComponent>(AddressComponentType.Building, x =>
+        {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+
+            return combinedString;
+        });
+
+        result.Floor = parseTargetValue<int?, ParseableAddressComponent>(AddressComponentType.Floor, x =>
+        {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+
             var regex = new Regex("[0-9]+");
-            var regexMatch = regex.Match(x);
+            var regexMatch = regex.Match(combinedString);
             if (!regexMatch.Success) return null;
 
             var parsedValue = int.Parse(regexMatch.Value);
             return parsedValue;
         });
 
-        result.City = parseTargetValue(AddressComponentType.City, x => x);
-
-        result.StateCode = parseTargetValue(AddressComponentType.State, x =>
+        result.City = parseTargetValue<string, ParseableAddressComponent>(AddressComponentType.City, x =>
         {
-            var parseSuccess = EnumExtensions.TryParseValueThenDisplayName(x, true, out State parsedState);
-            if (!parseSuccess) throw new InvalidOperationException("Failed to parse State.");
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+            return combinedString;
+        });
+
+        result.StateCode = parseTargetValue<State, ParseableAddressComponent>(AddressComponentType.State, x =>
+        {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+            var parseSuccess = EnumExtensions.TryParseValueThenDisplayName(combinedString, true, out State parsedState);
+            if (!parseSuccess) throw new AddressSanitizerException("Failed to parse State.");
 
             return parsedState;
         });
 
-        result.ZipCode = parseTargetValue(AddressComponentType.ZipCode, x =>
+        result.ZipCode = parseTargetValue<int, ParseableAddressComponent>(AddressComponentType.ZipCode, x =>
         {
+            var combinedString = string.Join(" ", x.Select(y => y.Value));
+
             var regex = new Regex("[0-9]{5}");
-            var regexMatch = regex.Match(x);
-            if (!regexMatch.Success) throw new InvalidOperationException("Failed to parse ZipCode.");
+            var regexMatch = regex.Match(combinedString);
+            if (!regexMatch.Success) throw new AddressSanitizerException("Failed to parse ZipCode.");
 
             var parsedValue = int.Parse(regexMatch.Value);
             return parsedValue;
@@ -131,7 +192,7 @@ internal class AddressComponentParser
 
             var parseSuccess =
                 EnumExtensions.TryParseValueThenDisplayName(joinedCountryString, true, out Country parsedCountry);
-            if (!parseSuccess) throw new InvalidOperationException("Failed to parse Country.");
+            if (!parseSuccess) throw new AddressSanitizerException("Failed to parse Country.");
 
             return parsedCountry;
         });
@@ -194,21 +255,21 @@ internal class AddressComponentParser
     }
 
 
-    private TValue parseTargetValue<TValue>(AddressComponentType targetType,
-        StringValueConversionDelegate<TValue> valueConversionDelegate)
-    {
-        var relevantSourceComponents = Components.Where(x =>
-            x.TargetEvaluationScores.Any(t => t.TargetType.Equals(targetType) && t.Score > 0)).ToList();
+    //private TValue parseTargetValue<TValue>(AddressComponentType targetType,
+    //    StringValueConversionDelegate<TValue> valueConversionDelegate)
+    //{
+    //    var relevantSourceComponents = Components.Where(x =>
+    //        x.TargetEvaluationScores.Any(t => t.TargetType.Equals(targetType) && t.Score > 0)).ToList();
 
-        if (relevantSourceComponents == null || relevantSourceComponents.Count == 0)
-        {
-            return default;
-        }
+    //    if (relevantSourceComponents == null || relevantSourceComponents.Count == 0)
+    //    {
+    //        return default;
+    //    }
 
-        var selectedSourceComponent = relevantSourceComponents.MaxBy(x => x.TargetEvaluationScores.Select(t => t.Score));
+    //    var selectedSourceComponent = relevantSourceComponents.MaxBy(x => x.TargetEvaluationScores.Select(t => t.Score));
 
-        return valueConversionDelegate.Invoke(selectedSourceComponent!.Value);
-    }
+    //    return valueConversionDelegate.Invoke(selectedSourceComponent!.Value);
+    //}
 
     private TTargetValue parseTargetValue<TTargetValue, TComponent>(AddressComponentType targetType,
         AddressComponentConversionDelegate<TTargetValue, TComponent> valueConversionDelegate)
@@ -225,7 +286,7 @@ internal class AddressComponentParser
         var maxTargetEvaluationScore =
             relevantSourceComponents.SelectMany(x => x.TargetEvaluationScores).Max(x => x.Score);
         var selectedSourceComponents =
-            Components.Where(x =>
+            relevantSourceComponents.Where(x =>
                     x.TargetEvaluationScores.Any(t =>
                         t.Score == maxTargetEvaluationScore)).Cast<TComponent>()
                 .ToList();
@@ -260,7 +321,7 @@ internal class AddressComponentParser
 
         var trimmedValue = trimInvalidCharacters(inputValue.ToUpper());
         if (string.IsNullOrEmpty(trimmedValue))
-            throw new InvalidOperationException("No valid characters found in address component.");
+            throw new AddressSanitizerException("No valid characters found in address component.");
         var splitStringValue = trimmedValue.Split(" ");
         var maxSubComponentIndex = getMaxSubComponentIndex();
         var maxComponentIndex = getMaxComponentIndex();

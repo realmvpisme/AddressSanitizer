@@ -1,6 +1,6 @@
 ﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
-using CompMagic.AddressSanitizer.Tests.TestHelpers.EqualityComparers;
+using CompMagic.AddressSanitizer.EqualityComparers;
 
 namespace CompMagic.AddressSanitizer.Tests;
 

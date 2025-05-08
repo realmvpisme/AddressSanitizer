@@ -1,4 +1,4 @@
-﻿namespace CompMagic.AddressSanitizer.Tests.TestHelpers.EqualityComparers;
+﻿namespace CompMagic.AddressSanitizer.EqualityComparers;
 
 public class StringArrayEqualityComparer : EqualityComparer<string[]>
 {

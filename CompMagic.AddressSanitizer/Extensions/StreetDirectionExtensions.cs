@@ -11,7 +11,7 @@ public static class StreetDirectionExtensions
     /// </summary>
     /// <param name="streetAddressComponents"></param>
     /// <returns></returns>
-    /// <exception cref="InvalidOperationException"></exception>
+    /// <exception cref="AddressSanitizerException"></exception>
     public static (StreetDirectionType Type, StreetDirection Direction, List<AddressSubComponent> SubComponents)?
         ParseStreetDirection<TComponent>(List<TComponent> streetAddressComponents)
     where TComponent : AddressComponent<string>
@@ -114,7 +114,7 @@ public static class StreetDirectionExtensions
             StreetDirectionExtensions.TryParseStreetDirection(directionString, out var parsedDirection);
 
         if (!streetDirectionParseSuccess)
-            throw new InvalidOperationException("A street direction was found but could not be parsed.");
+            throw new AddressSanitizerException("A street direction was found but could not be parsed.");
 
 
         var medianCharacterIndex = streetAddressComponents.SelectMany(x => x.SubComponents)
