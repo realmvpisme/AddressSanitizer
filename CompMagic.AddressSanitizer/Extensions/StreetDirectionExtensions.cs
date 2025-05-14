@@ -1,5 +1,6 @@
 ﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Exceptions;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 

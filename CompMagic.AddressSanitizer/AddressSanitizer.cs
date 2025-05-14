@@ -9,15 +9,15 @@ namespace CompMagic.AddressSanitizer;
 
 public class AddressSanitizer
 {
-    public AddressSanitizerOptions Options { get; }
+    public AddressSanitizerOptions<ISanitizedAddress> Options { get; }
     public ISanitizableAddress? OriginalSource { get; private set; }
     private AddressComponentParser? _componentParser;
 
-    public AddressSanitizer(AddressSanitizerOptions? options = null)
+    public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null)
     {
-        Options = options ?? new AddressSanitizerOptions
+        Options = options ?? new AddressSanitizerOptions<ISanitizedAddress>
         {
-            ValueMarkers = createDefaultValueMarkers()
+            TargetValueMarkers = createDefaultValueMarkers()
         };
     }
     public SanitizerResult TrySanitize<TSanitizableAddress, TSanitizedAddress>(TSanitizableAddress sanitizableAddress, out TSanitizedAddress? sanitizedAddress)
@@ -27,7 +27,7 @@ public class AddressSanitizer
         OriginalSource = sanitizableAddress;
         try
         {
-            _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValueMarkers, Options.ValidCharacterExpression);
+            _componentParser = new AddressComponentParser(sanitizableAddress, Options.TargetValueMarkers, Options.ValidCharacterExpression);
             sanitizedAddress = _componentParser.Parse() as TSanitizedAddress;
             return new SanitizerResult(true, null);
         }
@@ -106,13 +106,5 @@ public class AddressSanitizer
         return stringBuilder.ToString();
     }
 
-    private Dictionary<AddressComponentType, List<string>> createDefaultValueMarkers()
-    {
-        var results = new Dictionary<AddressComponentType, List<string>>();
-        results.Add(AddressComponentType.Building, ["BUILDING", "BLDG", "BLG"]);
-        results.Add(AddressComponentType.Floor, ["FLOOR", "FLR", "FL"]);
-        results.Add(AddressComponentType.Unit, ["UNIT", "APT", "#", "APARTMENT", "SUITE", "STE"]);
-
-        return results;
-    }
+   
 }

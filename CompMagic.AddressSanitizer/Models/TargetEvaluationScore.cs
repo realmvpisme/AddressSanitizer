@@ -2,7 +2,7 @@
 
 namespace CompMagic.AddressSanitizer.Models;
 
-public struct TargetEvaluationScore(AddressComponentType targetType, int score) : IComparable<TargetEvaluationScore>
+public class TargetEvaluationScore(AddressComponentType targetType, int score) : IComparable<TargetEvaluationScore>
 {
     public AddressComponentType TargetType { get; set; } = targetType;
     public int Score { get; set; } = score;

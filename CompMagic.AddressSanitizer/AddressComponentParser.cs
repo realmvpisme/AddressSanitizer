@@ -312,7 +312,7 @@ internal class AddressComponentParser
     {
         if (string.IsNullOrEmpty(value)) return;
         var components = createSplitComponents(value);
-        foreach (var component in components) Components.Add(new ParseableAddressComponent(component, sourceType));
+        foreach (var component in components) Components.Add(new ParseableAddressComponent(component));
     }
 
     private List<AddressComponent<string>> createSplitComponents(string inputValue)
