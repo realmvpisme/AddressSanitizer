@@ -1,59 +1,102 @@
 ﻿using CompMagic.AddressSanitizer.Components;
-using CompMagic.AddressSanitizer.Enums;
-using CompMagic.AddressSanitizer.Extensions;
-using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
-using CompMagic.AddressSanitizer.Resources.StreetSuffixTranslations;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
-using System.Text.RegularExpressions;
+using CompMagic.AddressSanitizer.Exceptions;
+using CompMagic.AddressSanitizer.Extensions;
 
 namespace CompMagic.AddressSanitizer;
 
-internal class AddressComponentEvaluator
+internal static class AddressComponentEvaluator
 {
-    public ImmutableList<TargetMatchScenario> TargetMatchScenarios { get; }
-
-    public AddressComponentEvaluator(ImmutableList<TargetMatchScenario> targetMatchScenarios)
+    public static TargetMatchResult EvaluateSourceComponents(
+        ImmutableList<ITargetMatchScenario> targetMatchScenarios, ImmutableList<ParseableAddressComponent> sourceComponents, string targetPropertyName)
     {
-        TargetMatchScenarios = targetMatchScenarios;
+        foreach (var targetMatchScenario in targetMatchScenarios.OrderBy(x => x.ScenarioNumber))
+        {
+            var targetMatchResult = evaluateSourceComponents(targetMatchScenario, sourceComponents);
+            if (targetMatchResult.MatchingSourceComponents.Any())
+            {
+                return targetMatchResult;
+            }
+        }
+
+        //No matches were found but target property is nullable so this is an acceptable outcome.
+        if (typeof(ISanitizedAddress).IsPropertyNullable(targetPropertyName))
+        {
+            return new TargetMatchResult([], null);
+        }
+
+        //No matches were not found but target property is not nullable.
+        throw new AddressSanitizerException(
+            $"Source component evaluation failed for target property {targetPropertyName}. All match scenarios failed.");
     }
 
-    public List<TargetMatchResult> EvaluateTargetPotential<TKey>(Expression<Func<ISanitizableAddress, TKey>> targetPropertyExpression, List<ParseableAddressComponent> sourceComponents)
+    private static TargetMatchResult evaluateSourceComponents(ITargetMatchScenario targetMatchScenario,
+        ImmutableList<ParseableAddressComponent> sourceComponents)
     {
-        var results = new List<ComponentEvaluationScore>();
-        var relevantMatchScenarios =
-            TargetMatchScenarios
-                .Where(x => x.TargetProperty.Equals(targetPropertyExpression.GetMemberName()))
-                .ToList();
-
-        if (relevantMatchScenarios.Count == 0)
+        if (targetMatchScenario.MatchCallbackExpression is Expression<TargetMatchSingleSourceComponentCallback> singleSourceCallbackExpression)
         {
-            return [];
+            var matchResult = invokeMatchCallback(singleSourceCallbackExpression.Compile(), sourceComponents, targetMatchScenario.ScenarioNumber);
+            return matchResult;
         }
 
-    
-        foreach (var currentSourceComponent in sourceComponents)
+        if (targetMatchScenario.MatchCallbackExpression is
+            Expression<TargetMatchingSingleSourceComponentRelativeCallback> singleSourceRelativeCallbackExpression)
         {
-            int finalScore = 0;
-            foreach (var criteria in relevantMatchScenarios)
+            var matchResult = invokeMatchCallback(singleSourceRelativeCallbackExpression.Compile(), sourceComponents, targetMatchScenario.ScenarioNumber);
+            return matchResult;
+        }
+
+        if (targetMatchScenario.MatchCallbackExpression is Expression<TargetMatchMultipleSourceComponentCallback>
+            multiSourceCallbackExpression)
+        {
+            var matchResult = invokeMatchCallback(multiSourceCallbackExpression.Compile(), sourceComponents, targetMatchScenario.ScenarioNumber);
+            return matchResult;
+        }
+
+        return new TargetMatchResult([], null);
+
+    }
+
+    private static TargetMatchResult invokeMatchCallback(TargetMatchSingleSourceComponentCallback targetMatchCallback,
+        ImmutableList<ParseableAddressComponent> sourceComponents, int scenarioNumber)
+    {
+        var matchingComponents = new List<ParseableAddressComponent>();
+        foreach (var component in sourceComponents)
+        {
+            var matchSuccess = targetMatchCallback.Invoke(component);
+            if (matchSuccess)
             {
-                var evaluateToAffirmative = criteria.MatchDelegateExpression.Invoke();
-                
-                if (evaluateToAffirmative)
-                {
-                    finalScore += criteria.AffirmativeScore;
-                }
-                
+                matchingComponents.Add(component);
             }
-            results.Add(new ComponentEvaluationScore
-            {
-               SourceComponent = currentSourceComponent,
-               TargetConfidenceScore = new TargetEvaluationScore(targetType, finalScore)
-            }); 
         }
-        
-        return results;
+
+        return new TargetMatchResult(matchingComponents.ToImmutableList(), scenarioNumber);
+    }
+
+    private static TargetMatchResult invokeMatchCallback(
+        TargetMatchingSingleSourceComponentRelativeCallback targetMatchCallback, ImmutableList<ParseableAddressComponent> sourceComponents, int scenarioNumber)
+    {
+        var matchingComponents = new List<ParseableAddressComponent>();
+
+        foreach (var component in sourceComponents)
+        {
+            var matchSuccess = targetMatchCallback.Invoke(component, sourceComponents);
+            if (matchSuccess)
+            {
+                matchingComponents.Add(component);
+            }
+        }
+
+        return new TargetMatchResult(matchingComponents.ToImmutableList(), scenarioNumber);
+    }
+
+    private static TargetMatchResult invokeMatchCallback(TargetMatchMultipleSourceComponentCallback targetMatchCallback,
+        ImmutableList<ParseableAddressComponent> sourceComponents, int scenarioNumber)
+    {
+        var matchSuccess = targetMatchCallback.Invoke(sourceComponents);
+        return new TargetMatchResult(matchSuccess ? sourceComponents : [], scenarioNumber);
     }
 }

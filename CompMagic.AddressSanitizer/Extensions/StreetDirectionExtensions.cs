@@ -4,6 +4,7 @@ using CompMagic.AddressSanitizer.Exceptions;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 
+[Obsolete]
 public static class StreetDirectionExtensions
 {
     /// <summary>

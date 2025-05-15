@@ -7,7 +7,7 @@ public class TargetMatchScenario : ITargetMatchScenario
 {
     public required string TargetProperty { get; set; }
     
-    public int Order { get; set; }
+    public int ScenarioNumber { get; set; }
     public object MatchCallbackExpression { get; set; }
 
     public object TargetValueParserCallback { get; set; }

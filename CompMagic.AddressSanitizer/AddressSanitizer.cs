@@ -1,9 +1,9 @@
-using System.Text;
 using CompMagic.AddressSanitizer.Components;
-using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
+using System.Collections.Immutable;
+using System.Text;
 
 namespace CompMagic.AddressSanitizer;
 
@@ -15,10 +15,7 @@ public class AddressSanitizer
 
     public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null)
     {
-        Options = options ?? new AddressSanitizerOptions<ISanitizedAddress>
-        {
-            TargetValueMarkers = createDefaultValueMarkers()
-        };
+        Options = options ?? new AddressSanitizerOptions<ISanitizedAddress>();
     }
     public SanitizerResult TrySanitize<TSanitizableAddress, TSanitizedAddress>(TSanitizableAddress sanitizableAddress, out TSanitizedAddress? sanitizedAddress)
         where TSanitizableAddress : class, ISanitizableAddress
@@ -27,7 +24,8 @@ public class AddressSanitizer
         OriginalSource = sanitizableAddress;
         try
         {
-            _componentParser = new AddressComponentParser(sanitizableAddress, Options.TargetValueMarkers, Options.ValidCharacterExpression);
+            _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
+                Options.TargetMatchScenarios.ToImmutableList());
             sanitizedAddress = _componentParser.Parse() as TSanitizedAddress;
             return new SanitizerResult(true, null);
         }
@@ -36,6 +34,12 @@ public class AddressSanitizer
             sanitizedAddress = null;
             return new SanitizerResult(false,
                 $"Failed to parse address {originalSourceToString()}. The following error occured: {e.Message}");
+        }
+        catch (Exception e)
+        {
+            sanitizedAddress = null;
+            return new SanitizerResult(false,
+                $"Failed to parse address {originalSourceToString()}. An unhandled exception occured: {e.Message}");
         }
     }
 

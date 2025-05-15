@@ -1,4 +1,5 @@
-﻿using System.Linq.Expressions;
+﻿using System.Collections.Immutable;
+using System.Linq.Expressions;
 using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Models;
 
@@ -24,8 +25,8 @@ public delegate void ConfigureValueParserCallback<TTargetValue, TSource, TMatchC
 
 public delegate bool TargetMatchSingleSourceComponentCallback(ParseableAddressComponent currentSourceComponent);
 
-public delegate bool TargetMatchingSingleSourceComponentWithAllComponentsCallback(
-    ParseableAddressComponent currentSourceComponent, List<ParseableAddressComponent> allSourceComponents);
+public delegate bool TargetMatchingSingleSourceComponentRelativeCallback(
+    ParseableAddressComponent currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents);
 
 public delegate bool TargetMatchMultipleSourceComponentCallback(
-    List<ParseableAddressComponent> allSourceComponents);
+    ImmutableList<ParseableAddressComponent> allSourceComponents);

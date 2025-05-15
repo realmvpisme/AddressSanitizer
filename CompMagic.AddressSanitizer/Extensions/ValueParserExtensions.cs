@@ -1,11 +1,11 @@
 ﻿using CompMagic.AddressSanitizer.Components;
+using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using CompMagic.AddressSanitizer.Resources.StreetSuffixTranslations;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
-using CompMagic.AddressSanitizer.Enums;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 
@@ -32,7 +32,33 @@ public static class ValueParserExtensions
 
     }
 
-    public static bool 
+    public static bool HasSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
+        List<Regex> regularExpressions) =>
+        TryParseSequentialRegexMatch(sourceComponents, regularExpressions, out string _);
+
+    public static string ParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
+        List<Regex> regularExpressions) =>
+        TryParseSequentialRegexMatch(sourceComponents, regularExpressions, out string parsedValue)
+            ? parsedValue
+            : throw new AddressSanitizerException($"Failed to parse sequential regex match.");
+
+    public static bool TryParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
+        List<Regex> regularExpressions, out string parsedString)
+    {
+        var regexMatches = sourceComponents.GetSequentialRegexMatches(x => x.Value, regularExpressions);
+
+        if (!regexMatches.Any())
+        {
+            parsedString = string.Empty;
+            return false;
+        }
+
+        var foundValues = regexMatches.First().Value.Select(x => x.Item.Value);
+        var parsedStringValue = string.Join(" ", foundValues);
+        parsedString = parsedStringValue.Trim();
+        return true;
+    }
+
 
     public static bool HasSourcePropertyName(this ParseableAddressComponent currentSourceComponent,
         Expression<Func<ISanitizableAddress, string?>> sourcePropertyExpression)
@@ -68,20 +94,36 @@ public static class ValueParserExtensions
         return parseIntegerSuccess;
     }
 
-    public static bool HasMultipartEnum<TEnum>(this List<ParseableAddressComponent> allSourceComponents)
+    public static bool HasMultipartEnum<TEnum>(this IEnumerable<ParseableAddressComponent> allSourceComponents)
         where TEnum : struct, Enum =>
         TryParseMultipartEnum(allSourceComponents, out TEnum _, out List<ParseableAddressComponent> _);
 
-    public static TEnum ParseMultiPartEnum<TEnum>(this List<ParseableAddressComponent> sourceComponents) =>
+    public static TEnum ParseMultiPartEnum<TEnum>(this IEnumerable<ParseableAddressComponent> sourceComponents)
+        where TEnum : struct, Enum =>
         TryParseMultipartEnum(sourceComponents, out TEnum parsedValue, out List<ParseableAddressComponent> _)
             ? parsedValue
             : throw new AddressSanitizerException(
                 $"Failed to parse value of type {typeof(TEnum).Name} from all source components.");
 
-    public static bool TryParseMultipartEnum<TEnum>(this List<ParseableAddressComponent> allSourceComponents,
+    public static bool TryParseMultipartEnum<TEnum>(this IEnumerable<ParseableAddressComponent> allSourceComponents,
         out TEnum parsedValue, out List<ParseableAddressComponent> relevantSourceComponents)
+    where TEnum : struct, Enum
     {
-        throw new NotImplementedException();
+        foreach (var enumValue in Enum.GetValues<TEnum>())
+        {
+            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
+            var valueMatches = allSourceComponents.GetSequentialValueMatches(x => x.Value, splitDisplayName.ToList());
+            if (valueMatches.Any())
+            {
+                relevantSourceComponents = valueMatches.First().Value.Select(x => x.Item).ToList();
+                parsedValue = enumValue;
+                return true;
+            }
+        }
+
+        relevantSourceComponents = [];
+        parsedValue = default;
+        return false;
     }
 
 
@@ -99,29 +141,6 @@ public static class ValueParserExtensions
         ? parsedValue
         : throw new AddressSanitizerException(
             $"Failed to parse value of type {typeof(TEnum).Name} from source component at index {currentSourceComponent.Index}.");
-
-    public static bool IsBeforeSourceProperty(
-        this ParseableAddressComponent currentSourceComponent, List<ParseableAddressComponent> allSourceComponents,
-        Expression<Func<ISanitizableAddress, string>> sourcePropertyExpression)
-    {
-        var results = new List<TargetMatchResult>();
-        var minSourcePropertyIndex =
-            allSourceComponents.OrderBy(x => x.Index).FirstOrDefault(x => x.PropertyName.Equals(sourcePropertyExpression.GetMemberName()))?.Index;
-
-        return currentSourceComponent.Index > minSourcePropertyIndex;
-    }
-
-    public static bool IsAfterSourceProperty(
-        this ParseableAddressComponent currentSourceComponent, List<ParseableAddressComponent> allSourceComponents,
-        Expression<Func<ISanitizableAddress, string>> sourcePropertyExpression)
-    {
-        var results = new List<TargetMatchResult>();
-        var maxSourcePropertyIndex = allSourceComponents.OrderBy(x => x.Index)
-            .LastOrDefault(x => x.PropertyName.Equals(sourcePropertyExpression.GetMemberName()))?.Index;
-
-
-        return currentSourceComponent.Index < maxSourcePropertyIndex;
-    }
 
 
     public static bool IsStreetSuffix(
@@ -143,15 +162,15 @@ public static class ValueParserExtensions
     }
 
     public static StreetDirection
-        ParseMultiPartStreetDirection(this List<ParseableAddressComponent> sourceComponents) =>
+        ParseMultiPartStreetDirection(this ICollection<ParseableAddressComponent> sourceComponents) =>
         TryParseMultiPartStreetDirection(sourceComponents, out StreetDirection parsedStreetDirection)
             ? parsedStreetDirection
             : throw new AddressSanitizerException($"Failed to parse multi-part street direction.");
 
-    public static bool IsMultiPartStreetDirection(this List<ParseableAddressComponent> sourceComponents) =>
+    public static bool IsMultiPartStreetDirection(this ICollection<ParseableAddressComponent> sourceComponents) =>
         TryParseMultiPartStreetDirection(sourceComponents, out _);
 
-    public static bool TryParseMultiPartStreetDirection(List<ParseableAddressComponent> sourceComponents, out StreetDirection parsedStreetDirection)
+    public static bool TryParseMultiPartStreetDirection(this ICollection<ParseableAddressComponent> sourceComponents, out StreetDirection parsedStreetDirection)
     {
 
         //Extracting directions from a street address string is tricky business. :(
@@ -266,7 +285,7 @@ public static class ValueParserExtensions
     }
 
     public static bool IsAtSourcePropertyEnd(
-        this ParseableAddressComponent currentSourceComponent, List<ParseableAddressComponent> allSourceComponents, Expression<Func<ISanitizableAddress, string>> sourcePropertyExpression)
+        this ParseableAddressComponent currentSourceComponent, ICollection<ParseableAddressComponent> allSourceComponents, Expression<Func<ISanitizableAddress, string>> sourcePropertyExpression)
     {
         var sourcePropertyComponents =
             allSourceComponents.Where(x => x.PropertyName.Equals(sourcePropertyExpression.GetMemberName())).ToList();
@@ -275,7 +294,7 @@ public static class ValueParserExtensions
             return false;
         }
 
-        var lastComponent = sourcePropertyComponents.OrderBy(x => x.SubComponents.Select(x => x.CharacterIndex))
+        var lastComponent = sourcePropertyComponents.OrderBy(x => x.Index)
             .First();
 
         return currentSourceComponent.Equals(lastComponent);
