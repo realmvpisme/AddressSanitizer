@@ -295,7 +295,7 @@ public static class ValueParserExtensions
         }
 
         var lastComponent = sourcePropertyComponents.OrderBy(x => x.Index)
-            .First();
+            .Last();
 
         return currentSourceComponent.Equals(lastComponent);
     }

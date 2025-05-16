@@ -55,7 +55,8 @@ where TSanitizedAddress : ISanitizedAddress
             .Build();
 
         ConfigureTarget(x => x.StreetSuffix)
-            .AddSingleSourceMatchScenario<string>((c, a) => c.IsStreetSuffix()
+            .AddSingleSourceMatchScenario<string>((c, a) => c.IsStreetSuffix() 
+                                                            && c.HasSourcePropertyName(x => x.Street)
             && c.IsAtSourcePropertyEnd(a, p => p.Street))
             .SetValueParser(x => x.ParseStreetSuffix())
             .Build();
