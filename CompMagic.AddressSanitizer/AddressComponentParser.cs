@@ -59,21 +59,21 @@ internal class AddressComponentParser
     }
 
     public ImmutableList<ParseableAddressComponent> SourceComponents { get; private set; } = [];
-    public List<ParseableAddressComponent> TargetedSourceComponents { get; } = [];
     public ImmutableList<ITargetMatchScenario> TargetMatchScenarios { get; } = [];
 
     public ISanitizedAddress Parse()
     {
+        //!!WARNING!! The order these properties are set in is very important because it controls the order in which each target value is parsed which can in turn effect the parsed value. !!WARNING!!
         var sanitizedAddressResult = new SanitizedAddress
         {
             HouseNumber = parseComponents(x => x.HouseNumber),
             StreetDirectionPrefix = parseComponents(x => x.StreetDirectionPrefix),
-            //Street = parseComponents(x => x.Street),
             StreetDirectionSuffix = parseComponents(x => x.StreetDirectionSuffix),
             StreetSuffix = parseComponents(x => x.StreetSuffix),
-            //Unit = parseComponents(x => x.Unit),
             //Building = parseComponents(x => x.Building),
-            //Floor = parseComponents(x => x.Floor),
+            Floor = parseComponents(x => x.Floor),
+            Unit = parseComponents(x => x.Unit),
+            Street = parseComponents(x => x.Street),
             City = parseComponents(x => x.City),
             StateCode = parseComponents(x => x.StateCode),
             ZipCode = parseComponents(x => x.ZipCode),
@@ -107,8 +107,6 @@ internal class AddressComponentParser
         {
             return default;
         }
-
-        //TargetedSourceComponents.AddRange(targetMatchResults.MatchingSourceComponents);
 
         var selectedMatchScenario =
             relevantTargetMatchScenarios.First(x => x.ScenarioNumber.Equals(targetMatchResults.MatchingScenarioNumber));
@@ -169,14 +167,14 @@ internal class AddressComponentParser
         if (!string.IsNullOrEmpty(sanitizedAddress.Building))
             formattedStringBuilder
                 .Append(", ")
-                .Append("Building")
+                .Append("BUILDING")
                 .Append(" ")
                 .Append(sanitizedAddress.Building);
 
         if (sanitizedAddress.Floor.HasValue)
             formattedStringBuilder
                 .Append(", ")
-                .Append("Floor")
+                .Append("FLOOR")
                 .Append(" ")
                 .Append(sanitizedAddress.Floor);
 

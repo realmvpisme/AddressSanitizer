@@ -28,5 +28,5 @@ public delegate bool TargetMatchSingleSourceComponentCallback(ParseableAddressCo
 public delegate bool TargetMatchingSingleSourceComponentRelativeCallback(
     ParseableAddressComponent currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents);
 
-public delegate bool TargetMatchMultipleSourceComponentCallback(
+public delegate ImmutableList<ParseableAddressComponent> TargetMatchMultipleSourceComponentCallback(
     ImmutableList<ParseableAddressComponent> allSourceComponents);

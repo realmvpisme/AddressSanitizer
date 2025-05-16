@@ -12,6 +12,9 @@ namespace CompMagic.AddressSanitizer;
 internal class AddressComponentEvaluator
 {
     private readonly ILogger _logger;
+
+    public List<ParseableAddressComponent> TargetedSourceComponents { get; } = [];
+    public List<ParseableAddressComponent> IgnoredSourceComponents { get; } = [];
     public AddressComponentEvaluator(ILogger logger)
     {
         _logger = logger;
@@ -23,9 +26,21 @@ internal class AddressComponentEvaluator
         foreach (var targetMatchScenario in targetMatchScenarios.OrderBy(x => x.ScenarioNumber))
         {
             var targetMatchResult = evaluateSourceComponents(targetMatchScenario, sourceComponents);
+
             if (targetMatchResult.MatchingSourceComponents.Any())
             {
-                return targetMatchResult;
+                //Each source component can only be targeted once. Filtering out source components that have already been targeted.
+                var filteredMatchResult =
+                    new TargetMatchResult(
+                    [
+                        .. targetMatchResult.MatchingSourceComponents.Where(x => !TargetedSourceComponents.Contains(x))
+                    ], targetMatchResult.MatchingScenarioNumber);
+
+                    targetMatchResult.MatchingSourceComponents.Where(x => !TargetedSourceComponents.Contains(x)).ToImmutableList();
+
+                TargetedSourceComponents.AddRange(filteredMatchResult.MatchingSourceComponents);
+
+                return filteredMatchResult;
             }
         }
 
@@ -109,7 +124,7 @@ internal class AddressComponentEvaluator
     private TargetMatchResult invokeMatchCallback(TargetMatchMultipleSourceComponentCallback targetMatchCallback,
         ImmutableList<ParseableAddressComponent> sourceComponents, int scenarioNumber)
     {
-        var matchSuccess = targetMatchCallback.Invoke(sourceComponents);
-        return new TargetMatchResult(matchSuccess ? sourceComponents : [], scenarioNumber);
+        var matches = targetMatchCallback.Invoke(sourceComponents);
+        return new TargetMatchResult(matches, scenarioNumber);
     }
 }

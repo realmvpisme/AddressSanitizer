@@ -199,8 +199,8 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual(sanitizedAddress.ToApiQueryString(), "2594+B+OLD+BERGMAN+ROAD+HARRISON+ARKANSAS+72601");
-        Assert.AreEqual(new List<string>{"2594", "B", "OLD", "BERGMAN", "ROAD", "HARRISON", "ARKANSAS", "72601"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual("2594+B+OLD+BERGMAN+ROAD+HARRISON+ARKANSAS+72601+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual(new List<string>{"2594", "B", "OLD", "BERGMAN", "ROAD", "HARRISON", "ARKANSAS", "72601", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
 
     }
 
