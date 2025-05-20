@@ -237,7 +237,7 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "451",
-            Street = "MOUNT SILCOX",
+            Street = "MT SILCOX",
             StreetSuffix = "DRIVE",
             Building = "2",
             Floor = 1,
@@ -246,15 +246,15 @@ public sealed class AddressSanitizerTests
             StateCode = State.MT,
             ZipCode = 59873,
             CountryCode = Country.US,
-            Formatted = "451 MOUNT SILCOX DRIVE, BUILDING 2, FLOOR 1, APT A, THOMPSON FALLS, MONTANA 59873, UNITED STATES OF AMERICA"
+            Formatted = "451 MT SILCOX DRIVE, BUILDING 2, FLOOR 1, APT A, THOMPSON FALLS, MONTANA 59873, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("451+MOUNT+SILCOX+DRIVE+BUILDING+2+FLOOR+1+APT+A+THOMPSON+FALLS+MONTANA+59873", sanitizedAddress.ToApiQueryString());
-        Assert.AreEqual(new List<string> { "451", "MOUNT", "SILCOX", "DRIVE", "BUILDING", "2", "FLOOR", "1", "APT", "A", "THOMPSON", "FALLS", "MONTANA", "59873" }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual("451+MT+SILCOX+DRIVE+BUILDING+2+FLOOR+1+APT+A+THOMPSON+FALLS+MONTANA+59873+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual(new List<string> { "451", "MT", "SILCOX", "DRIVE", "BUILDING", "2", "FLOOR", "1", "APT", "A", "THOMPSON", "FALLS", "MONTANA", "59873", "UNITED", "STATES", "OF", "AMERICA" }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
@@ -279,9 +279,9 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("200+SAINT+PAUL+PLACE+FLOOR+21+SUITE+2222+BALTIMORE+MARYLAND+21202", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("200+SAINT+PAUL+PLACE+FLOOR+21+SUITE+2222+BALTIMORE+MARYLAND+21202+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
 
-        Assert.AreEqual(new List<string> {"200", "SAINT", "PAUL", "PLACE", "FLOOR", "21", "SUITE", "2222", "BALTIMORE", "MARYLAND", "21202"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual(new List<string> {"200", "SAINT", "PAUL", "PLACE", "FLOOR", "21", "SUITE", "2222", "BALTIMORE", "MARYLAND", "21202", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
@@ -331,7 +331,7 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("13925+SOUTH+SCHOOL+STREET+FLOOR+1+RIVERDALE+ILLINOIS+60406", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("13925+SOUTH+SCHOOL+STREET+FLOOR+1+RIVERDALE+ILLINOIS+60406+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
 
     }
 

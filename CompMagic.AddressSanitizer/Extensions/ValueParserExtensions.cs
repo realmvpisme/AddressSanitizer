@@ -48,6 +48,9 @@ public static class ValueParserExtensions
         return TryParseInteger(currentSourceComponent, numberOfDigits, out var _);
     }
 
+    public static int? ParseNullableInteger(this ParseableAddressComponent currentSourceComponent) =>
+        TryParseInteger(currentSourceComponent, null, out int parsedInteger) ? parsedInteger : null;
+
     public static int ParseInteger(this ParseableAddressComponent currentSourceComponent)
     {
         return TryParseInteger(currentSourceComponent, null, out var parsedInteger)

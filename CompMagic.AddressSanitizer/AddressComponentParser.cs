@@ -89,10 +89,12 @@ internal class AddressComponentParser
         var relevantTargetMatchScenarios =
             TargetMatchScenarios.Where(x => x.TargetProperty.Equals(targetPropertyExpression.GetMemberName())).ToImmutableList();
 
+        var targetPropertyName = targetPropertyExpression.GetMemberName();
+
         if (!isTargetPropertyNullable && relevantTargetMatchScenarios.Count == 0)
         {
             throw new AddressSanitizerException(
-                $"Failed to parse value for required target property {targetPropertyExpression.GetMemberName()}. No target match scenarios are configured.");
+                $"Failed to parse value for required target property {targetPropertyName}. No target match scenarios are configured.");
         }
 
         if (isTargetPropertyNullable && relevantTargetMatchScenarios.Count == 0)
@@ -101,7 +103,7 @@ internal class AddressComponentParser
         }
 
         var targetMatchResults = _componentEvaluator.EvaluateSourceComponents(relevantTargetMatchScenarios,
-            SourceComponents, targetPropertyExpression.GetMemberName());
+            SourceComponents, targetPropertyName);
 
         if (targetMatchResults.MatchingSourceComponents.Count == 0 && isTargetPropertyNullable)
         {
@@ -138,7 +140,7 @@ internal class AddressComponentParser
     private TKey parseTargetValue<TKey>(TargetMatchResult matchResult,
         ValueParserCallback<TKey, ParseableAddressComponent> valueParserCallback)
     {
-        var parsedResult = valueParserCallback.Invoke(matchResult.MatchingSourceComponents[0]);
+        var parsedResult = valueParserCallback.Invoke(matchResult.MatchingSourceComponents.First());
         return parsedResult;
     }
 

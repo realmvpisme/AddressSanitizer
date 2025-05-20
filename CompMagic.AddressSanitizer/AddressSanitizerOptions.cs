@@ -1,12 +1,11 @@
-﻿using System.Collections.Immutable;
-using CompMagic.AddressSanitizer.Enums;
+﻿using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using System.Linq.Expressions;
-using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using System.Text.RegularExpressions;
-using CompMagic.AddressSanitizer.Components;
 
 namespace CompMagic.AddressSanitizer;
 
@@ -95,9 +94,9 @@ where TSanitizedAddress : ISanitizedAddress
             .Build();
 
         ConfigureTarget(x => x.City)
-            .AddSourceMatchScenario<string>(c => c.HasRegexMatch(new Regex("^[A-Z]+\\s*[A-Z]*\\s*[A-Z]*"))
+            .AddSourceMatchScenario<string>((c, a) => c.HasRegexMatch(new Regex("^[A-Z]+$"))
                                                        && c.HasSourcePropertyName(p => p.City))
-            .SetValueParser(x => x.Value.ToString())
+            .SetValueParser((c, a) => string.Join(" ", a.Select(v => v.Value)))
             .Build();
 
         ConfigureTarget(x => x.StreetSuffix)
@@ -162,12 +161,33 @@ where TSanitizedAddress : ISanitizedAddress
             .Build();
 
         ConfigureTarget(x => x.Floor)
+            .AddSourceMatchScenario<int?>((c, a) => c.HasSourcePropertyName(p => p.Floor)
+            && c.HasRegexMatch(new Regex("[0-9]+"))
+            && !c.IsNextComponentValueMarker(a, GetValueMarkers(v => v.Building))
+            && !c.IsPreviousComponentValueMarker(a, GetValueMarkers(v => v.Building))
+            && !c.IsNextComponentValueMarker(a, GetValueMarkers(v => v.Unit))
+            && !c.IsPreviousComponentValueMarker(a, GetValueMarkers(v => v.Unit)))
+            .SetValueParser((c, a) => c.ParseInteger())
+
+            .AddSourceMatchScenario<int?>((c, a) => c.HasSourcePropertyName(p => p.Building)
+            && c.HasRegexMatch(new Regex("[0-9]+"))
+            && !c.IsValueMarker(GetValueMarkers(v => v.Building))
+            && !c.IsValueMarker(GetValueMarkers(v => v.Unit))
+            && (c.IsNextComponentValueMarker(a, GetValueMarkers(v => v.Floor)) || c.IsPreviousComponentValueMarker(a, GetValueMarkers(v => v.Floor))))
+            .SetValueParser((c, a) => c.ParseInteger())
+
+
             .AddSourceMatchScenario<int?>((c, a) =>
                 c.HasSourcePropertyName(x => x.Unit)
                 && c.IsNextComponentValueMarker(a, GetValueMarkers(x => x.Floor))
                 || c.IsPreviousComponentValueMarker(a, GetValueMarkers(x => x.Floor))
                 && c.HasRegexMatch(new Regex("[0-9]+")))
             .SetValueParser((c, a) => c.ParseInteger())
+
+            .AddSourceMatchScenario<int?>((c, a) => (c.HasSourcePropertyName(p => p.Floor) || c.HasSourcePropertyName(p => p.Unit) || c.HasSourcePropertyName(p => p.Building))
+            && c.HasRegexMatch(new Regex($"{GetValueMarkerLookbehindRegex(x => x.Floor)}[0-9]+")))
+            .SetValueParser((c, a) => c.ParseNullableInteger())
+
             .Build();
 
         ConfigureTarget(x => x.Building)
@@ -179,12 +199,33 @@ where TSanitizedAddress : ISanitizedAddress
                                                         && !c.IsNextComponentValueMarker(a, GetValueMarkers(x => x.Floor))
                                                         && !c.IsPreviousComponentValueMarker(a, GetValueMarkers(x => x.Unit))
                                                         && !c.IsPreviousComponentValueMarker(a, GetValueMarkers(x => x.Floor)))
-            .SetValueParser((c, a) => c.Value)
+            .SetValueParser((c, a) => c.Value.ToString())
+
+            .AddSourceMatchScenario<string?>((c, a) => c.HasSourcePropertyName(x => x.Unit)
+            && !c.IsValueMarker(GetValueMarkers(x => x.Unit))
+            && !c.IsValueMarker(GetValueMarkers(x => x.Floor))
+            && (c.IsNextComponentValueMarker(a, GetValueMarkers(v => v.Building)) 
+                || c.IsPreviousComponentValueMarker(a, GetValueMarkers(v => v.Building))))
+            .SetValueParser((c, a) => c.Value.ToString())
             .Build();
 
         ConfigureTarget(x => x.Unit)
+            .AddSourceMatchScenario<string?>((c, a) => (c.HasSourcePropertyName(p => p.Building) 
+                                                   || c.HasSourcePropertyName(p => p.Floor) 
+                                                   || c.HasSourcePropertyName(p => p.Street)) && (c.IsNextComponentValueMarker(a, GetValueMarkers(v => v.Unit)) || c.IsValueMarker(GetValueMarkers(v => v.Unit))))
+            .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
+
+            .AddSourceMatchScenario<string?>((c, a) => c.HasSourcePropertyName(x => x.Unit)
+                                                  && (c.HasRegexMatch(new Regex("^[0-9A-Z]+$")) || c.IsValueMarker(GetValueMarkers(v => v.Unit)))
+                                                  && !c.IsValueMarker(GetValueMarkers(x => x.Building))
+                                                  && !c.IsValueMarker(GetValueMarkers(x => x.Floor)))
+            .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
+
             .AddSourceMatchScenario<string?>(c => c.HasSourcePropertyName(x => x.Unit)
-            && !c.IsValueMarker(GetValueMarkers(x => x.Unit)) && !c.IsValueMarker(GetValueMarkers(x => x.Building)) && !c.IsValueMarker(GetValueMarkers(x => x.Floor)))
+            && c.HasRegexMatch(new Regex("^[0-9A-Z]+$"))
+            && !c.IsValueMarker(GetValueMarkers(x => x.Unit)) 
+            && !c.IsValueMarker(GetValueMarkers(x => x.Building)) 
+            && !c.IsValueMarker(GetValueMarkers(x => x.Floor)))
             .SetValueParser(x => x.Value)
             .Build();
 
@@ -192,6 +233,30 @@ where TSanitizedAddress : ISanitizedAddress
             .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.Street))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
             .Build();
+    }
+
+    public string GetValueMarkerLookbehindRegex<TKey>(Expression<Func<TSanitizedAddress, TKey>> targetPropertyExpression)
+    {
+        var valueMarkers = GetValueMarkers(targetPropertyExpression);
+
+        if (valueMarkers.Count == 0)
+        {
+            throw new AddressSanitizerException(
+                $"Executing {nameof(GetValueMarkerLookbehindRegex)} failed. No value markers are set for property {targetPropertyExpression.GetMemberName()}.");
+        }
+
+        var stringBuilder = new StringBuilder("(?<=");
+        foreach (var valueMarker in valueMarkers)
+        {
+            stringBuilder.Append(valueMarker);
+            if (valueMarker != valueMarkers.Last())
+            {
+                stringBuilder.Append("|");
+            }
+        }
+
+        stringBuilder.Append(")");
+        return stringBuilder.ToString();
     }
 
 
