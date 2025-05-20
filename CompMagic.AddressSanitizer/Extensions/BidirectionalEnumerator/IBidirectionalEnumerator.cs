@@ -15,21 +15,19 @@ public interface IBidirectionalEnumerator<TEntity> : IEnumerator<TEntity>
     bool AtCollectionEnd { get; }
     bool AtCollectionStart { get; }
 
-    bool FindNext<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue)
-        where TKey : IConvertible?;
+    bool FindNext<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue);
 
     bool FindNext(Expression<Func<TEntity, string>> propertyExpression, Regex findByRegularExpression);
 
     bool FindNext(Expression<Func<TEntity, bool>> findByExpression);
+    bool FindNext<TKey>(TKey findByValue);
 
-    bool FindPrevious<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue)
-        where TKey : IConvertible?;
+    bool FindPrevious<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue);
 
     bool FindPrevious(Expression<Func<TEntity, string>> propertyExpression, Regex findByRegularExpression);
     bool FindPrevious(Expression<Func<TEntity, bool>> findByExpression);
-    bool FindNext<TKey>(TKey findByValue)
-        where TKey : TEntity, IConvertible?;
 
+    
     bool FindPrevious<TKey>(TKey findByValue)
         where TKey : TEntity, IConvertible?;
     bool SetCurrentIndex(int index);

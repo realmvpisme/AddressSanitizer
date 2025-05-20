@@ -5,9 +5,9 @@ namespace CompMagic.AddressSanitizer.Interfaces;
 public interface ISanitizedAddress
 {
     string HouseNumber { get; }
-    StreetDirection? StreetDirectionPrefix { get; }
+    Direction? StreetDirectionPrefix { get; }
     string Street { get; } 
-    StreetDirection? StreetDirectionSuffix { get; }
+    Direction? StreetDirectionSuffix { get; }
     string? StreetSuffix { get; }
     string? Unit { get; }
     string? Building { get; }

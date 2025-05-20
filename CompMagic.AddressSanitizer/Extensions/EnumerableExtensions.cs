@@ -1,6 +1,6 @@
-﻿using System.Linq.Expressions;
+﻿using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
+using System.Linq.Expressions;
 using System.Text.RegularExpressions;
-using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 
@@ -11,6 +11,7 @@ public static class EnumerableExtensions
     {
         return condition ? source.Where(predicate) : source;
     }
+
 
     /// <summary>
     /// Returns a collection of entities where the specified string property values match the specified string values in sequential order.
@@ -191,6 +192,90 @@ public static class EnumerableExtensions
         }
 
         return results;
+    }
+
+
+    public static bool HasSequentialValues<TEntity, TKey>(this TEntity entity, Expression<Func<TEntity, TKey>> targetPropertyExpression,
+        IEnumerable<TEntity> sourceEntities, IEnumerable<TKey> sequentialValues)
+    where TKey : IConvertible?
+    {
+        var sequentialValueEnumerator = sequentialValues.GetBidirectionalEnumerator();
+        var sourceEntityEnumerator = sourceEntities.GetBidirectionalEnumerator();
+
+        var currentPropertyValue = targetPropertyExpression.GetValue(entity);
+        if (currentPropertyValue == null || !sequentialValueEnumerator.FindNext(currentPropertyValue) || !sourceEntityEnumerator.FindNext(targetPropertyExpression, currentPropertyValue))
+        {
+            return false;
+        }
+
+        while (sequentialValueEnumerator.MoveNext())
+        {
+            if (!sourceEntityEnumerator.MoveNext() ||
+                !targetPropertyExpression.GetValue(sourceEntityEnumerator.Current).Equals(sequentialValueEnumerator.Current))
+            {
+                return false;
+            }
+        }
+
+        sequentialValueEnumerator.Reset();
+        sequentialValueEnumerator.FindNext(currentPropertyValue);
+        sourceEntityEnumerator.Reset();
+        sourceEntityEnumerator.FindNext(targetPropertyExpression, currentPropertyValue);
+
+        while (sequentialValueEnumerator.MovePrevious())
+        {
+            if (!sourceEntityEnumerator.MovePrevious() ||
+                !targetPropertyExpression.GetValue(sourceEntityEnumerator.Current).Equals(sequentialValueEnumerator.Current))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public static bool HasSequentialRegexMatches<TEntity>(this TEntity entity,
+        Expression<Func<TEntity, string>> targetPropertyExpression, IEnumerable<TEntity> sourceEntities,
+        IEnumerable<Regex> regularExpressionsToMatch)
+    {
+        var regexEnumerator = regularExpressionsToMatch.GetBidirectionalEnumerator();
+        var sourceEntityEnumerator = sourceEntities.GetBidirectionalEnumerator();
+
+        var currentPropertyValue = targetPropertyExpression.GetValue(entity);
+        if (string.IsNullOrEmpty(currentPropertyValue) || !sourceEntityEnumerator.FindNext(entity))
+        {
+            return false;
+        }
+        
+        if (!regexEnumerator.FindNext(x => x.IsMatch(currentPropertyValue)))
+        {
+            return false;
+        }
+
+        while (regexEnumerator.MoveNext())
+        {
+            if (!sourceEntityEnumerator.MoveNext()
+                || !regexEnumerator.Current.IsMatch(targetPropertyExpression.GetValue(sourceEntityEnumerator.Current)!))
+            {
+                return false;
+            }
+        }
+
+        regexEnumerator.Reset();
+        regexEnumerator.FindNext(x => x.IsMatch(currentPropertyValue));
+        sourceEntityEnumerator.Reset();
+        sourceEntityEnumerator.FindNext(entity);
+
+        while (regexEnumerator.MovePrevious())
+        {
+            if (!sourceEntityEnumerator.MovePrevious() ||
+                !regexEnumerator.Current.IsMatch(targetPropertyExpression.GetValue(sourceEntityEnumerator.Current)!))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static bool tryGetSequentialMatches<TEntity>((int Index, TEntity Item) startValue, IEnumerable<TEntity> enumerable, List<Regex> sequentialRegularExpressions, Expression<Func<TEntity, string>> matchPropertyExpression, out IEnumerable<(int Index, TEntity Item)>? matches)

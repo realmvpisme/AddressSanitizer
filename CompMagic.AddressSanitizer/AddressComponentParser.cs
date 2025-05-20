@@ -70,7 +70,7 @@ internal class AddressComponentParser
             StreetDirectionPrefix = parseComponents(x => x.StreetDirectionPrefix),
             StreetDirectionSuffix = parseComponents(x => x.StreetDirectionSuffix),
             StreetSuffix = parseComponents(x => x.StreetSuffix),
-            //Building = parseComponents(x => x.Building),
+            Building = parseComponents(x => x.Building),
             Floor = parseComponents(x => x.Floor),
             Unit = parseComponents(x => x.Unit),
             Street = parseComponents(x => x.Street),
@@ -112,7 +112,7 @@ internal class AddressComponentParser
             relevantTargetMatchScenarios.First(x => x.ScenarioNumber.Equals(targetMatchResults.MatchingScenarioNumber));
 
         if (selectedMatchScenario.TargetValueParserCallback is
-            Expression<ValueParserCallback<TKey, ImmutableList<ParseableAddressComponent>>> multiSourceParserCallbackExpression)
+            Expression<RelativeValueParserCallback<TKey, ParseableAddressComponent>> multiSourceParserCallbackExpression)
         {
             return parseTargetValue(targetMatchResults, multiSourceParserCallbackExpression.Compile());
         }
@@ -129,9 +129,9 @@ internal class AddressComponentParser
     }
 
     private TKey parseTargetValue<TKey>(TargetMatchResult matchResult,
-        ValueParserCallback<TKey, ImmutableList<ParseableAddressComponent>> valueParserCallback)
+        RelativeValueParserCallback<TKey, ParseableAddressComponent> valueParserCallback)
     {
-        TKey parsedResult = valueParserCallback.Invoke(matchResult.MatchingSourceComponents);
+        TKey parsedResult = valueParserCallback.Invoke(matchResult.MatchingSourceComponents[0], matchResult.MatchingSourceComponents);
         return parsedResult;
     }
 
@@ -149,7 +149,7 @@ internal class AddressComponentParser
 
         if (sanitizedAddress.StreetDirectionPrefix.HasValue)
             formattedStringBuilder.Append(" ")
-                .Append(sanitizedAddress.StreetDirectionPrefix.Value.GetDisplayName().ToUpper());
+                .Append(sanitizedAddress.StreetDirectionPrefix.Value.GetFullName().ToUpper());
 
         formattedStringBuilder.Append(" ")
             .Append(sanitizedAddress.Street);
@@ -161,7 +161,7 @@ internal class AddressComponentParser
         if (sanitizedAddress.StreetDirectionSuffix.HasValue)
             formattedStringBuilder
                 .Append(" ")
-                .Append(sanitizedAddress.StreetDirectionSuffix.GetDisplayName().ToUpper());
+                .Append(sanitizedAddress.StreetDirectionSuffix.Value.GetFullName().ToUpper());
 
 
         if (!string.IsNullOrEmpty(sanitizedAddress.Building))
@@ -195,9 +195,7 @@ internal class AddressComponentParser
 
         return formattedStringBuilder.ToString();
     }
-
-
-
+    
 
     private string? trimInvalidCharacters(string? str)
     {

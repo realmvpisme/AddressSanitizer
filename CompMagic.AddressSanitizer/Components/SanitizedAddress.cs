@@ -8,9 +8,9 @@ namespace CompMagic.AddressSanitizer.Components;
 public class SanitizedAddress : ISanitizedAddress
 {
     public string HouseNumber { get; set; }
-    public StreetDirection? StreetDirectionPrefix { get; set; }
+    public Direction? StreetDirectionPrefix { get; set; }
     public string Street { get; set; }
-    public StreetDirection? StreetDirectionSuffix { get; set; }
+    public Direction? StreetDirectionSuffix { get; set; }
     public string? StreetSuffix { get; set; }
     public string? Unit { get; set; }
     public string? Building { get; set; }

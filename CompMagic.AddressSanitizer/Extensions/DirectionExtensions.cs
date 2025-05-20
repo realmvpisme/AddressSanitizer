@@ -1,12 +1,30 @@
-﻿using CompMagic.AddressSanitizer.Components;
+﻿using System.Reflection;
+using CompMagic.AddressSanitizer.Attributes;
+using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.Exceptions;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 
-[Obsolete]
-public static class StreetDirectionExtensions
+public static class DirectionExtensions
 {
+    public static string GetFullName(this Direction directionValue, bool combineNameWithSpaces = false)
+    {
+        var fieldInfo = directionValue.GetType().GetField(directionValue.ToString());
+        var compassDirectionAttribute = (CompassDirectionAttribute?)fieldInfo?.GetCustomAttribute(typeof(CompassDirectionAttribute));
+
+        if (compassDirectionAttribute == null)
+        {
+            return directionValue.ToString();
+        }
+
+        var nameResult = combineNameWithSpaces
+            ? compassDirectionAttribute.Name.Replace(" ", string.Empty)
+            : compassDirectionAttribute.Name;
+
+        return nameResult;
+    }
+
     /// <summary>
     ///     Parses a street direction, direction type, and containing subcomponents from a list of street address components.
     ///     Returns null if no directional components are found.
@@ -14,8 +32,9 @@ public static class StreetDirectionExtensions
     /// <param name="streetAddressComponents"></param>
     /// <returns></returns>
     /// <exception cref="AddressSanitizerException"></exception>
-    public static (StreetDirectionType Type, StreetDirection Direction, List<AddressSubComponent> SubComponents)?
-        ParseStreetDirection<TComponent>(List<TComponent> streetAddressComponents)
+
+    public static (StreetDirectionType Type, Direction Direction, List<AddressSubComponent> SubComponents)?
+        ParseDirection<TComponent>(List<TComponent> streetAddressComponents)
     where TComponent : AddressComponent<string>
     {
         //Extracting directions from a street address string is tricky business. :(
@@ -24,85 +43,87 @@ public static class StreetDirectionExtensions
          even though that is not the full street direction.*/
 
         var potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-            ["NORTH", "EAST"], x => x.Index);
+            Direction.NE.GetFullName().Split(" ").ToList(), x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                ["NORTH", "WEST"], x => x.Index);
+                Direction.NW.GetFullName().Split(" ").ToList(), x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                ["SOUTH", "EAST"], x => x.Index);
+                Direction.SE.GetFullName().Split(" ").ToList(), x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                ["SOUTH", "WEST"], x => x.Index);
+                Direction.SW.GetFullName().Split(" ").ToList(), x => x.Index);
 
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.N.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.N.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NE.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NE.GetDisplayName()], x => x.Index);
 
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.E.ToString()], x => x.Index);
+                [nameof(Direction.N)], x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.E.GetDisplayName()], x => x.Index);
+                [Direction.N.GetFullName()], x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SE.ToString()], x => x.Index);
+                [nameof(Direction.NE)], x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SE.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.S.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.S.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SW.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SW.GetDisplayName()], x => x.Index);
+                [Direction.NE.GetFullName(true)], x => x.Index);
 
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.W.ToString()], x => x.Index);
+                [nameof(Direction.E)], x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.W.GetDisplayName()], x => x.Index);
+                [Direction.E.GetFullName(true)], x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NW.ToString()], x => x.Index);
+                [nameof(Direction.SE)], x => x.Index);
 
         if (potentialStreetDirection.Count == 0)
             potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NW.GetDisplayName()], x => x.Index);
+                [Direction.SE.GetFullName(true)], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [nameof(Direction.S)], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [Direction.S.GetFullName()], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [nameof(Direction.SW)], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [Direction.SW.GetFullName(true)], x => x.Index);
+
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [nameof(Direction.W)], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [Direction.W.GetFullName()], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [nameof(Direction.NW)], x => x.Index);
+
+        if (potentialStreetDirection.Count == 0)
+            potentialStreetDirection = streetAddressComponents.GetSequentialValueMatches(x => x.Value,
+                [Direction.NW.GetFullName(true)], x => x.Index);
 
 
         if (potentialStreetDirection.Count == 0) return null;
@@ -113,7 +134,7 @@ public static class StreetDirectionExtensions
         var directionString = string.Join(" ", streetDirection.Value.Value.Select(x => x.Item.Value));
 
         var streetDirectionParseSuccess =
-            StreetDirectionExtensions.TryParseStreetDirection(directionString, out var parsedDirection);
+            TryParseStreetDirection(directionString, out var parsedDirection);
 
         if (!streetDirectionParseSuccess)
             throw new AddressSanitizerException("A street direction was found but could not be parsed.");
@@ -136,57 +157,57 @@ public static class StreetDirectionExtensions
     }
 
     public static bool TryParseStreetDirection(string? str,
-        out StreetDirection result)
+        out Direction result)
     {
         switch (str?.ToUpper())
         {
             case "N":
             case "NORTH":
-                result = StreetDirection.N;
+                result = Direction.N;
                 return true;
 
             case "N E":
             case "NORTHEAST":
             case "NORTH EAST":
             case "NE":
-                result = StreetDirection.NE;
+                result = Direction.NE;
                 return true;
 
             case "E":
             case "EAST":
-                result = StreetDirection.E;
+                result = Direction.E;
                 return true;
 
             case "SE":
             case "S E":
             case "SOUTHEAST":
             case "SOUTH EAST":
-                result = StreetDirection.SE;
-                result = StreetDirection.SE;
+                result = Direction.SE;
+                result = Direction.SE;
                 return true;
 
             case "S":
             case "SOUTH":
-                result = StreetDirection.S;
+                result = Direction.S;
                 return true;
 
             case "SW":
             case "S W":
             case "SOUTHWEST":
             case "SOUTH WEST":
-                result = StreetDirection.SW;
+                result = Direction.SW;
                 return true;
 
             case "W":
             case "WEST":
-                result = StreetDirection.W;
+                result = Direction.W;
                 return true;
 
             case "NW":
             case "N W":
             case "NORTHWEST":
             case "NORTH WEST":
-                result = StreetDirection.NW;
+                result = Direction.NW;
                 return true;
 
             default:

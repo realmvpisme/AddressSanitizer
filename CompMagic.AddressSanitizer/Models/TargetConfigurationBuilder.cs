@@ -1,7 +1,6 @@
-﻿using System.Collections.Immutable;
-using System.Linq.Expressions;
-using CompMagic.AddressSanitizer.Components;
+﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Interfaces;
+using System.Linq.Expressions;
 
 namespace CompMagic.AddressSanitizer.Models;
 
@@ -28,9 +27,9 @@ public class TargetConfigurationBuilder
     /// </summary>
     /// <param name="targetMatchCallbackExpression"></param>
     /// <returns></returns>
-    public IMatchScenarioBuilder<TTargetValue, ParseableAddressComponent, TargetMatchSingleSourceComponentCallback>
-        AddSingleSourceMatchScenario<TTargetValue>(
-            Expression<TargetMatchSingleSourceComponentCallback> targetMatchCallbackExpression)
+    public IMatchScenarioBuilder<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
+        AddSourceMatchScenario<TTargetValue>(
+            Expression<TargetMatchCallback> targetMatchCallbackExpression)
     {
         var builder =
             new SingleComponentMatchScenarioBuilder<TTargetValue>(this, targetMatchCallbackExpression,
@@ -38,25 +37,13 @@ public class TargetConfigurationBuilder
         return builder;
     }
 
-    public IMatchScenarioBuilder<TTargetValue, ParseableAddressComponent,
-            TargetMatchingSingleSourceComponentRelativeCallback>
-        AddSingleSourceMatchScenario<TTargetValue>(
-            Expression<TargetMatchingSingleSourceComponentRelativeCallback> targetMatchCallbackExpression)
+    public IMatchScenarioBuilder<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>>
+        AddSourceMatchScenario<TTargetValue>(
+            Expression<TargetRelativeMatchCallback> targetMatchCallbackExpression)
     {
         var builder =
             new SingleRelationalComponentMatchScenarioBuilder<TTargetValue>(this, targetMatchCallbackExpression,
                 createMatchScenario);
-        return builder;
-    }
-
-
-    public IMatchScenarioBuilder<TTargetValue, ImmutableList<ParseableAddressComponent>,
-            TargetMatchMultipleSourceComponentCallback>
-        AddMultipleSourceMatchScenario<TTargetValue>(
-            Expression<TargetMatchMultipleSourceComponentCallback> matchCallbackExpression)
-    {
-        var builder =
-            new MultiComponentMatchScenarioBuilder<TTargetValue>(this, matchCallbackExpression, createMatchScenario);
         return builder;
     }
 
@@ -66,10 +53,11 @@ public class TargetConfigurationBuilder
         _buildMatchScenariosCallback.Invoke(_targetMatchScenarios);
     }
 
-    private void createMatchScenario<TTargetValue, TSource, TMatchComponentCallback>(
-        Expression<ValueParserCallback<TTargetValue, TSource>> valueParserCallbackExpression,
+    private void createMatchScenario<TMatchComponentCallback, TValueParserCallback>(
+        Expression<TValueParserCallback> valueParserCallbackExpression,
         Expression<TMatchComponentCallback> targetMatchingCallback)
         where TMatchComponentCallback : Delegate
+    where TValueParserCallback : Delegate
     {
         var targetMatchScenario =
             Activator.CreateInstance<TargetMatchScenario>();
@@ -82,40 +70,37 @@ public class TargetConfigurationBuilder
     }
 }
 
-public class SingleRelationalComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TTargetValue,
-    ParseableAddressComponent, TargetMatchingSingleSourceComponentRelativeCallback>
+public class SingleRelationalComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>>
 {
     public SingleRelationalComponentMatchScenarioBuilder(TargetConfigurationBuilder parentConfigurationBuilder,
-        Expression<TargetMatchingSingleSourceComponentRelativeCallback> targetMatchingCallbackExpression,
-        ConfigureValueParserCallback<TTargetValue, ParseableAddressComponent,
-            TargetMatchingSingleSourceComponentRelativeCallback> valueParserConfigureValueParserCallback)
+        Expression<TargetRelativeMatchCallback> targetMatchingCallbackExpression,
+        ConfigureValueParserCallback<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserConfigureValueParserCallback)
     {
         ParentConfigurationBuilder = parentConfigurationBuilder;
         TargetMatchingCallbackExpression = targetMatchingCallbackExpression;
         ConfigureValueParserCallback = valueParserConfigureValueParserCallback;
     }
 
-    public Expression<TargetMatchingSingleSourceComponentRelativeCallback> TargetMatchingCallbackExpression { get; }
+    public Expression<TargetRelativeMatchCallback> TargetMatchingCallbackExpression { get; }
 
     public TargetConfigurationBuilder ParentConfigurationBuilder { get; }
+    public ConfigureValueParserCallback<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> ConfigureValueParserCallback
+    {
+        get;
+    }
 
-    public ConfigureValueParserCallback<TTargetValue, ParseableAddressComponent,
-        TargetMatchingSingleSourceComponentRelativeCallback> ConfigureValueParserCallback { get; }
-
-    public TargetConfigurationBuilder SetValueParser(
-        Expression<ValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserCallbackExpression)
+    public TargetConfigurationBuilder SetValueParser(Expression<RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserCallbackExpression)
     {
         ConfigureValueParserCallback.Invoke(valueParserCallbackExpression, TargetMatchingCallbackExpression);
         return ParentConfigurationBuilder;
     }
 }
 
-public class SingleComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TTargetValue,
-    ParseableAddressComponent, TargetMatchSingleSourceComponentCallback>
+public class SingleComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
 {
     public SingleComponentMatchScenarioBuilder(TargetConfigurationBuilder parentConfigurationBuilder,
-        Expression<TargetMatchSingleSourceComponentCallback> targetMatchingCallbackExpression,
-        ConfigureValueParserCallback<TTargetValue, ParseableAddressComponent, TargetMatchSingleSourceComponentCallback>
+        Expression<TargetMatchCallback> targetMatchingCallbackExpression,
+        ConfigureValueParserCallback<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
             ValueParserConfigurationCallback)
     {
         ParentConfigurationBuilder = parentConfigurationBuilder;
@@ -123,42 +108,16 @@ public class SingleComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioB
         ConfigureValueParserCallback = ValueParserConfigurationCallback;
     }
 
-    public Expression<TargetMatchSingleSourceComponentCallback> TargetMatchingCallbackExpression { get; }
+    public Expression<TargetMatchCallback> TargetMatchingCallbackExpression { get; }
     public TargetConfigurationBuilder ParentConfigurationBuilder { get; }
+    public ConfigureValueParserCallback<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>> ConfigureValueParserCallback
+    {
+        get;
+    }
 
-    public ConfigureValueParserCallback<TTargetValue, ParseableAddressComponent,
-        TargetMatchSingleSourceComponentCallback> ConfigureValueParserCallback { get; }
 
     public TargetConfigurationBuilder SetValueParser(
         Expression<ValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserCallbackExpression)
-    {
-        ConfigureValueParserCallback.Invoke(valueParserCallbackExpression, TargetMatchingCallbackExpression);
-        return ParentConfigurationBuilder;
-    }
-}
-
-public class MultiComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TTargetValue,
-    ImmutableList<ParseableAddressComponent>, TargetMatchMultipleSourceComponentCallback>
-{
-    public MultiComponentMatchScenarioBuilder(TargetConfigurationBuilder parentConfigurationBuilder,
-        Expression<TargetMatchMultipleSourceComponentCallback> targetMatchingCallbackExpression,
-        ConfigureValueParserCallback<TTargetValue, ImmutableList<ParseableAddressComponent>,
-            TargetMatchMultipleSourceComponentCallback> valueParserConfigurationCallback)
-    {
-        ParentConfigurationBuilder = parentConfigurationBuilder;
-        TargetMatchingCallbackExpression = targetMatchingCallbackExpression;
-        ConfigureValueParserCallback = valueParserConfigurationCallback;
-    }
-
-    public Expression<TargetMatchMultipleSourceComponentCallback> TargetMatchingCallbackExpression { get; }
-    public TargetConfigurationBuilder ParentConfigurationBuilder { get; }
-
-    public ConfigureValueParserCallback<TTargetValue, ImmutableList<ParseableAddressComponent>,
-        TargetMatchMultipleSourceComponentCallback> ConfigureValueParserCallback { get; }
-
-    public TargetConfigurationBuilder SetValueParser(
-        Expression<ValueParserCallback<TTargetValue, ImmutableList<ParseableAddressComponent>>>
-            valueParserCallbackExpression)
     {
         ConfigureValueParserCallback.Invoke(valueParserCallbackExpression, TargetMatchingCallbackExpression);
         return ParentConfigurationBuilder;

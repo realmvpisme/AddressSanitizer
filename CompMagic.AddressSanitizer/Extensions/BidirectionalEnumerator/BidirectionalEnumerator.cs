@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using System.Linq.Expressions;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
 
 namespace CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
@@ -21,7 +22,6 @@ public class BidirectionalEnumerator<TEntity> : IBidirectionalEnumerator<TEntity
     public int? CurrentIndex { get; private set; }
 
     public bool FindNext<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue)
-        where TKey : IConvertible?
     {
         var nextValue = _entities.FirstOrDefault(x =>
         {
@@ -76,8 +76,8 @@ public class BidirectionalEnumerator<TEntity> : IBidirectionalEnumerator<TEntity
     }
 
 
-    public bool FindPrevious<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue)
-        where TKey : IConvertible?
+
+    public bool FindPrevious<TKey>(Expression<Func<TEntity, TKey>> propertyExpression, TKey findByValue) 
     {
         if (AtCollectionStart) return false;
 
@@ -132,7 +132,6 @@ public class BidirectionalEnumerator<TEntity> : IBidirectionalEnumerator<TEntity
     }
 
     public bool FindNext<TKey>(TKey findByValue)
-        where TKey : TEntity, IConvertible?
     {
         if (AtCollectionEnd) return false;
 

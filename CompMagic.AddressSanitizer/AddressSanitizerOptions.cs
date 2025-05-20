@@ -4,7 +4,9 @@ using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using System.Linq.Expressions;
+using System.Security.Cryptography.X509Certificates;
 using System.Text.RegularExpressions;
+using CompMagic.AddressSanitizer.Components;
 
 namespace CompMagic.AddressSanitizer;
 
@@ -70,7 +72,7 @@ where TSanitizedAddress : ISanitizedAddress
     {
 
         ConfigureTarget(x => x.ZipCode)
-            .AddSingleSourceMatchScenario<int>(c => c.HasRegexMatch(new Regex("^[0-9]{5}$")) 
+            .AddSourceMatchScenario<int>(c => c.HasRegexMatch(new Regex("^[0-9]{5}$")) 
                                          && c.HasSourcePropertyName(p => p.ZipCode) 
                                             && c.HasIntegerMatch(5))
             .SetValueParser(c => c.ParseInteger())
@@ -78,99 +80,117 @@ where TSanitizedAddress : ISanitizedAddress
 
 
         ConfigureTarget(x => x.CountryCode)
-            .AddSingleSourceMatchScenario<Country>(c => c.IsEnum<Country>()
+            .AddSourceMatchScenario<Country>(c => c.IsEnum<Country>()
             && !c.HasSourcePropertyName(p => p.State))
             .SetValueParser(x => x.ParseEnum<Country>())
-            .AddMultipleSourceMatchScenario<Country>(c => c.HasMultipartEnum<Country>())
-            .SetValueParser(x => x.ParseMultiPartEnum<Country>())
+            
+            .AddSourceMatchScenario<Country>((c,a) => c.IsMultiComponentEnum<Country>(a))
+            .SetValueParser((c,a) => c.ParseMultiComponentEnum<Country>(a))
             .Build();
 
         ConfigureTarget(x => x.StateCode)
-            .AddSingleSourceMatchScenario<State>(x => x.IsEnum<State>()
+            .AddSourceMatchScenario<State>(x => x.IsEnum<State>()
                 && x.HasSourcePropertyName(p => p.State))
             .SetValueParser(x => x.ParseEnum<State>())
             .Build();
 
         ConfigureTarget(x => x.City)
-            .AddSingleSourceMatchScenario<string>(c => c.HasRegexMatch(new Regex("^[A-Z]+\\s*[A-Z]*\\s*[A-Z]*"))
+            .AddSourceMatchScenario<string>(c => c.HasRegexMatch(new Regex("^[A-Z]+\\s*[A-Z]*\\s*[A-Z]*"))
                                                        && c.HasSourcePropertyName(p => p.City))
             .SetValueParser(x => x.Value.ToString())
             .Build();
 
         ConfigureTarget(x => x.StreetSuffix)
-            .AddSingleSourceMatchScenario<string>((c, a) => c.IsStreetSuffix() 
+            .AddSourceMatchScenario<string>((c, a) => c.IsStreetSuffix() 
                                                             && c.HasSourcePropertyName(x => x.Street)
             && c.IsAtSourcePropertyEnd(a, p => p.Street))
-            .SetValueParser(x => x.ParseStreetSuffix())
+            .SetValueParser((c, a) => c.ParseStreetSuffix())
             .Build();
 
         ConfigureTarget(x => x.StreetDirectionPrefix)
-            .AddMultipleSourceMatchScenario<StreetDirection?>(c => c.IsMultiPartStreetDirection())
-            .SetValueParser(x => x.ParseMultiPartStreetDirection())
-            .AddSingleSourceMatchScenario<StreetDirection?>((c, a) => c.IsEnum<StreetDirection>()
-                                                                      && c.HasSourcePropertyName(p =>
-                                                                          p.StreetDirectionPrefix))
-            .SetValueParser(x => x.ParseEnum<StreetDirection>())
-            .AddSingleSourceMatchScenario<StreetDirection?>((c, a) => c.IsEnum<StreetDirection>()
-            && c.HasSourcePropertyName(p => p.Street)
-            && c.IsFirstSubComponentIndexGreaterThanMedian(a.Where(x => 
-                    x.HasSourcePropertyName(p => p.Street)).ToImmutableList()
-            )).SetValueParser(x => x.ParseEnum<StreetDirection>())
-            
+            .AddSourceMatchScenario<Direction?>(c => 
+                c.IsStreetDirection() 
+                && c.HasSourcePropertyName(p => p.StreetDirectionPrefix))
+            .SetValueParser(x => x.ParseDirection())
+
+            .AddSourceMatchScenario<Direction?>(c =>
+                c.IsStreetDirection()
+                && c.HasSourcePropertyName(p => p.Street))
+            .SetValueParser(x => x.ParseDirection())
+
+            .AddSourceMatchScenario<Direction?>((c, a) => c.IsMultiPartStreetDirection(a)
+            && c.HasSourcePropertyName(p => p.StreetDirectionPrefix))
+            .SetValueParser((c, a) => a.ParseDirection())
+
+            .AddSourceMatchScenario<Direction?>((c, a) => c.IsMultiPartStreetDirection(a)
+            && c.HasSourcePropertyName(p => p.Street))
+            .SetValueParser((c, a) => a.ParseDirection())
             .Build();
 
+
         ConfigureTarget(x => x.StreetDirectionSuffix)
-            .AddMultipleSourceMatchScenario<StreetDirection?>(c => c.IsMultiPartStreetDirection())
-            .SetValueParser(x => x.ParseMultiPartStreetDirection())
+            .AddSourceMatchScenario<Direction?>(c => c.HasSourcePropertyName(p => p.StreetDirectionSuffix)
+            && c.IsStreetDirection())
+            .SetValueParser(c => c.ParseDirection())
 
-            .AddSingleSourceMatchScenario<StreetDirection?>((c, a) => c.IsEnum<StreetDirection>()
-                                                                      && c.HasSourcePropertyName(p =>
-                                                                          p.StreetDirectionSuffix))
-            .SetValueParser(x => x.ParseEnum<StreetDirection>())
+            .AddSourceMatchScenario<Direction?>(c => c.HasSourcePropertyName(p => p.Street)
+            && c.IsStreetDirection())
+            .SetValueParser(x => x.ParseDirection())
 
-            .AddSingleSourceMatchScenario<StreetDirection?>((c, a) => c.HasSourcePropertyName(y => y.Street)
-                                                                      && !c.IsFirstSubComponentIndexGreaterThanMedian(
-                                                                          a.Where(x =>
-                                                                                  x.HasSourcePropertyName(p =>
-                                                                                      p.Street))
-                                                                              .ToImmutableList()) 
-                                                                      && c.IsEnum<StreetDirection>())
-            .SetValueParser(x =>
-                x.ParseEnum<StreetDirection>())
+            .AddSourceMatchScenario<Direction?>((c, a) => 
+                c.HasSourcePropertyName(p => p.StreetDirectionSuffix)
+            && c.IsMultiPartStreetDirection(a))
+            .SetValueParser((c, a) => a.ParseDirection())
+
+            .AddSourceMatchScenario<Direction?>((c, a) => c.HasSourcePropertyName(p => p.Street)
+            && c.IsMultiPartStreetDirection(a))
+            .SetValueParser((c, a) => a.ParseDirection())
             .Build();
 
         ConfigureTarget(x => x.HouseNumber)
-            .AddMultipleSourceMatchScenario<string>(c => 
-                (c.HasSequentialRegexMatch(new List<Regex> {new("^[0-9]+$"), new("\\d+\\/\\d+")})))
-            .SetValueParser(x => x.ParseSequentialRegexMatch(new List<Regex> { new("^[0-9]+$"), new("^\\d+\\/\\d+$")}))
-            
-            .AddMultipleSourceMatchScenario<string>(c => c.HasSequentialRegexMatch(new List<Regex> { new("^[0-9]+$"), new("^[A-Z]{1}$")}))
-            .SetValueParser(x => x.ParseSequentialRegexMatch(new List<Regex> { new("^[0-9]+$"), new("^[A-Z]{1}$")}))
+            .AddSourceMatchScenario<string>((c, a) => c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]+$"), new("\\d+\\/\\d+") }) 
+            && (c.HasSourcePropertyName(p => p.HouseNumber) || c.HasSourcePropertyName(p => p.Street)))
+            .SetValueParser((c, a) => a.ParseSequentialRegexMatch(new List<Regex> { new("^[0-9]+$"), new("\\d+\\/\\d+") }))
 
-            .AddSingleSourceMatchScenario<string>(c => c.HasRegexMatch(new Regex("^[0-9]+$"))
+            .AddSourceMatchScenario<string>((c, a) => c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]+$"), new("^[A-Z]{1}$") })
+            && (c.HasSourcePropertyName(p => p.HouseNumber) || c.HasSourcePropertyName(p => p.Street)))
+            .SetValueParser((c, a) => a.ParseSequentialRegexMatch(new List<Regex> { new("^[0-9]+$"), new("^[A-Z]{1}$") }))
+            
+            .AddSourceMatchScenario<string>(c => c.HasRegexMatch(new Regex("^[0-9]+$"))
                                                        && c.HasSourcePropertyName(p => p.HouseNumber))
             .SetValueParser(x => x.Value.ToString())
             .Build();
 
         ConfigureTarget(x => x.Floor)
-            .AddSingleSourceMatchScenario<int?>((c, a) =>
+            .AddSourceMatchScenario<int?>((c, a) =>
                 c.HasSourcePropertyName(x => x.Unit)
-                && c.NextSourceComponentIsAnyValueMarker(a, GetValueMarkers(x => x.Floor))
-                || c.PreviousSourceComponentIsAnyValueMarker(a, GetValueMarkers(x => x.Floor))
+                && c.IsNextComponentValueMarker(a, GetValueMarkers(x => x.Floor))
+                || c.IsPreviousComponentValueMarker(a, GetValueMarkers(x => x.Floor))
                 && c.HasRegexMatch(new Regex("[0-9]+")))
-            .SetValueParser(x => x.ParseInteger())
+            .SetValueParser((c, a) => c.ParseInteger())
             .Build();
 
-        ConfigureTarget(x => x.Building);
+        ConfigureTarget(x => x.Building)
+            .AddSourceMatchScenario<string?>((c, a) => c.HasSourcePropertyName(x => x.Building)
+                                                             && c.HasRegexMatch(new Regex("[A-Z0-9]+"))
+                                                        && !c.IsValueMarker(GetValueMarkers(x => x.Unit)) 
+                                                        && !c.IsValueMarker(GetValueMarkers(x => x.Floor))
+                                                        && !c.IsNextComponentValueMarker(a, GetValueMarkers(x => x.Unit))
+                                                        && !c.IsNextComponentValueMarker(a, GetValueMarkers(x => x.Floor))
+                                                        && !c.IsPreviousComponentValueMarker(a, GetValueMarkers(x => x.Unit))
+                                                        && !c.IsPreviousComponentValueMarker(a, GetValueMarkers(x => x.Floor)))
+            .SetValueParser((c, a) => c.Value)
+            .Build();
 
         ConfigureTarget(x => x.Unit)
-            .AddSingleSourceMatchScenario<string?>(c => c.HasSourcePropertyName(x => x.Unit))
+            .AddSourceMatchScenario<string?>(c => c.HasSourcePropertyName(x => x.Unit)
+            && !c.IsValueMarker(GetValueMarkers(x => x.Unit)) && !c.IsValueMarker(GetValueMarkers(x => x.Building)) && !c.IsValueMarker(GetValueMarkers(x => x.Floor)))
             .SetValueParser(x => x.Value)
             .Build();
 
         ConfigureTarget(x => x.Street)
-            .AddMultipleSourceMatchScenario<string>(c => c.HasSourcePropertyName(p => p.Street))
-            .SetValueParser(x => x.ToCombinedValueString())
+            .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.Street))
+            .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
             .Build();
     }
 

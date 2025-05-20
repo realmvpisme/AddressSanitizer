@@ -19,11 +19,11 @@ public class StreetDirectionParserTests
             .AddComponent("A")
             .AddComponent("ST");
 
-        var parsedDirection = StreetDirectionExtensions.ParseStreetDirection(addressComponents.Components);
+        var parsedDirection = DirectionExtensions.ParseDirection(addressComponents.Components);
 
         Assert.IsTrue(parsedDirection.HasValue);
         Assert.IsTrue(parsedDirection.Value.Type == StreetDirectionType.Prefix);
-        Assert.IsTrue(parsedDirection.Value.Direction == StreetDirection.SW);
+        Assert.IsTrue(parsedDirection.Value.Direction == Direction.SW);
         
         var minCharacterIndex = parsedDirection.Value.SubComponents.Min(x => x.CharacterIndex);
         var maxCharacterIndex = parsedDirection.Value.SubComponents.Max(x => x.CharacterIndex);
@@ -41,11 +41,11 @@ public class StreetDirectionParserTests
             .AddComponent("ST")
             .AddComponent("SE");
 
-        var parsedDirection = StreetDirectionExtensions.ParseStreetDirection(addressComponents.Components);
+        var parsedDirection = DirectionExtensions.ParseDirection(addressComponents.Components);
 
         Assert.IsTrue(parsedDirection.HasValue);
         Assert.IsTrue(parsedDirection.Value.Type == StreetDirectionType.Suffix);
-        Assert.IsTrue(parsedDirection.Value.Direction == StreetDirection.SE);
+        Assert.IsTrue(parsedDirection.Value.Direction == Direction.SE);
         Assert.IsTrue(parsedDirection.Value.SubComponents.Count == 2);
     }
 

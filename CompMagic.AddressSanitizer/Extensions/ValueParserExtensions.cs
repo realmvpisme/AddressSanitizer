@@ -1,12 +1,12 @@
-﻿using System.Collections.Immutable;
-using System.Linq.Expressions;
-using System.Text.RegularExpressions;
-using CompMagic.AddressSanitizer.Components;
+﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Resources.StreetSuffixTranslations;
+using System.Collections.Immutable;
+using System.Linq.Expressions;
+using System.Text.RegularExpressions;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 
@@ -36,62 +36,6 @@ public static class ValueParserExtensions
         return currentSourceComponent.SubComponents.OrderBy(x => x.CharacterIndex).First().CharacterIndex >
                medianSubComponentIndex;
     }
-
-    public static ImmutableList<ParseableAddressComponent> HasSequentialRegexMatch(
-        this IEnumerable<ParseableAddressComponent> sourceComponents,
-        List<Regex> regularExpressions)
-    {
-        return TryParseSequentialRegexMatch(sourceComponents, regularExpressions,
-            out ImmutableList<ParseableAddressComponent> selectedSourceComponents)
-            ? selectedSourceComponents
-            : [];
-    }
-
-    public static bool TryParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
-        List<Regex> regularExpressions, out ImmutableList<ParseableAddressComponent> selectedSourceComponents)
-    {
-        var regexMatches = sourceComponents.GetSequentialRegexMatches(x => x.Value, regularExpressions);
-
-        if (regexMatches.Count == 0)
-        {
-            selectedSourceComponents = [];
-            return false;
-        }
-
-        selectedSourceComponents = regexMatches.First().Value.Select(x => x.Item).ToImmutableList();
-        return true;
-    }
-
-    public static string ParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
-        List<Regex> regularExpressions)
-    {
-        return TryParseSequentialRegexMatch(sourceComponents, regularExpressions, out string parsedValue)
-            ? parsedValue
-            : throw new AddressSanitizerException("Failed to parse sequential regex match.");
-    }
-
-    public static bool TryParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
-        List<Regex> regularExpressions, out string parsedString)
-    {
-        var regexMatches = sourceComponents.GetSequentialRegexMatches(x => x.Value, regularExpressions);
-
-        if (!regexMatches.Any())
-        {
-            parsedString = string.Empty;
-            return false;
-        }
-
-        var foundValues = regexMatches.First().Value.Select(x => x.Item.Value);
-        var parsedStringValue = string.Join(" ", foundValues);
-        parsedString = parsedStringValue.Trim();
-        return true;
-    }
-
-    public static ImmutableList<ParseableAddressComponent> HasSourcePropertyName<TKey>(
-        this IEnumerable<ParseableAddressComponent> sourceComponents,
-        Expression<Func<ISanitizableAddress, TKey>> sourcePropertyExpression) =>
-        sourceComponents.Where(c => c.HasSourcePropertyName(sourcePropertyExpression))
-            .ToImmutableList();
 
     public static bool HasSourcePropertyName<TKey>(this ParseableAddressComponent currentSourceComponent,
         Expression<Func<ISanitizableAddress, TKey>> sourcePropertyExpression)
@@ -130,68 +74,6 @@ public static class ValueParserExtensions
         var parseIntegerSuccess = int.TryParse(regexMatch.Value, out var parsedValue);
         parsedInteger = parsedValue;
         return parseIntegerSuccess;
-    }
-
-    public static ImmutableList<ParseableAddressComponent> HasMultipartEnum<TEnum>(
-        this IEnumerable<ParseableAddressComponent> allSourceComponents)
-        where TEnum : struct, Enum
-    {
-        return TryParseMultipartEnum(allSourceComponents, out TEnum _,
-            out ImmutableList<ParseableAddressComponent> selectedSourceComponents)
-            ? selectedSourceComponents
-            : [];
-    }
-
-    public static bool TryParseMultipartEnum<TEnum>(this IEnumerable<ParseableAddressComponent> sourceComponents,
-        out TEnum parsedEnum,
-        out ImmutableList<ParseableAddressComponent> selectedSourceComponents)
-        where TEnum : struct, Enum
-    {
-        foreach (var enumValue in Enum.GetValues<TEnum>())
-        {
-            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
-            var valueMatches = sourceComponents.GetSequentialValueMatches(x => x.Value, splitDisplayName.ToList());
-            if (valueMatches.Any())
-            {
-                selectedSourceComponents = valueMatches.First().Value.Select(x => x.Item).ToImmutableList();
-                parsedEnum = enumValue;
-                return true;
-            }
-        }
-
-        selectedSourceComponents = [];
-        parsedEnum = default;
-        return false;
-    }
-
-    public static TEnum ParseMultiPartEnum<TEnum>(this IEnumerable<ParseableAddressComponent> sourceComponents)
-        where TEnum : struct, Enum
-    {
-        return TryParseMultipartEnum(sourceComponents, out TEnum parsedValue, out List<ParseableAddressComponent> _)
-            ? parsedValue
-            : throw new AddressSanitizerException(
-                $"Failed to parse value of type {typeof(TEnum).Name} from all source components.");
-    }
-
-    public static bool TryParseMultipartEnum<TEnum>(this IEnumerable<ParseableAddressComponent> allSourceComponents,
-        out TEnum parsedValue, out List<ParseableAddressComponent> relevantSourceComponents)
-        where TEnum : struct, Enum
-    {
-        foreach (var enumValue in Enum.GetValues<TEnum>())
-        {
-            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
-            var valueMatches = allSourceComponents.GetSequentialValueMatches(x => x.Value, splitDisplayName.ToList());
-            if (valueMatches.Any())
-            {
-                relevantSourceComponents = valueMatches.First().Value.Select(x => x.Item).ToList();
-                parsedValue = enumValue;
-                return true;
-            }
-        }
-
-        relevantSourceComponents = [];
-        parsedValue = default;
-        return false;
     }
 
 
@@ -236,31 +118,18 @@ public static class ValueParserExtensions
         return !string.IsNullOrEmpty(streetTranslation);
     }
 
-    public static StreetDirection ParseMultiPartStreetDirection(
-        this ICollection<ParseableAddressComponent> sourceComponents)
-    {
-        return TryParseMultiPartStreetDirection(sourceComponents, out var parsedStreetDirection,
-            out var selectedSourceComponents)
-            ? parsedStreetDirection
-            : throw new AddressSanitizerException("Failed to parse multi-part street direction.");
-    }
 
-    public static ImmutableList<ParseableAddressComponent> IsMultiPartStreetDirection(
-        this ICollection<ParseableAddressComponent> sourceComponents)
+    public static bool IsValueMarker(this ParseableAddressComponent currentSourceComponent,
+        List<string> valueMarkers)
     {
-        return TryParseMultiPartStreetDirection(sourceComponents, out var _,
-            out var selectedSourceComponents)
-            ? selectedSourceComponents
-            : [];
-    }
+        foreach (var marker in valueMarkers)
+        {
+            if (currentSourceComponent.Value.Equals(marker)) return true;
+        }
 
-    public static string ToCombinedValueString(this IEnumerable<ParseableAddressComponent> sourceComponents)
-    {
-        var combinedString = string.Join(" ", sourceComponents.Select(x => x.Value));
-        return combinedString;
+        return false;
     }
-
-    public static bool NextSourceComponentIsAnyValueMarker(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
+    public static bool IsNextComponentValueMarker(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
     {
         var enumerator = allSourceComponents.GetBidirectionalEnumerator();
 
@@ -278,7 +147,7 @@ public static class ValueParserExtensions
         return false;
     }
 
-    public static bool PreviousSourceComponentIsAnyValueMarker(this ParseableAddressComponent currentSourceComponent,
+    public static bool IsPreviousComponentValueMarker(this ParseableAddressComponent currentSourceComponent,
         IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
     {
         var enumerator = allSourceComponents.GetBidirectionalEnumerator();
@@ -297,121 +166,54 @@ public static class ValueParserExtensions
         return false;
     }
 
-    public static bool TryParseMultiPartStreetDirection(this ICollection<ParseableAddressComponent> sourceComponents,
-        out StreetDirection parsedStreetDirection,
-        out ImmutableList<ParseableAddressComponent> selectedSourceComponents)
+    public static bool IsStreetDirection(this ParseableAddressComponent currentSourceComponent) => 
+        DirectionExtensions.TryParseStreetDirection(currentSourceComponent.Value, out Direction _);
+
+    public static Direction? ParseDirection(this ParseableAddressComponent currentSourceComponent) =>
+        DirectionExtensions.TryParseStreetDirection(currentSourceComponent.Value, out Direction parsedDirection)
+            ? parsedDirection
+            : null;
+
+    public static Direction? ParseDirection(this IEnumerable<ParseableAddressComponent> sourceComponents)
     {
-        //Extracting directions from a street address string is tricky business. :(
+        var combinedComponentValue = string.Join(" ", sourceComponents.Select(x => x.Value));
+        return DirectionExtensions.TryParseStreetDirection(combinedComponentValue, out Direction parsedDirection) ? parsedDirection : null;
+    }
 
-        /*Order of operations is important here. We're looking for the split string directions first because if we search for "SOUTH" in an address string that contains "SOUTH WEST", it will match "SOUTH"
-         even though that is not the full street direction.*/
+    public static bool IsMultiPartStreetDirection(this ParseableAddressComponent currentSourceComponent,
+        ImmutableList<ParseableAddressComponent> allSourceComponents)
+    {
+        return currentSourceComponent.HasSequentialValues(x => x.Value, allSourceComponents,
+                    Direction.NE.GetFullName().Split(" ").ToList())
+                || currentSourceComponent.HasSequentialValues(x => x.Value, allSourceComponents,
+                    Direction.SE.GetFullName().Split(" ").ToList())
+                || currentSourceComponent.HasSequentialValues(x => x.Value, allSourceComponents,
+                    Direction.SW.GetFullName().Split(" ").ToList())
+                || currentSourceComponent.HasSequentialValues(x => x.Value, allSourceComponents,
+                    Direction.NW.GetFullName().Split(" ").ToList());
+    }
 
-        var potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-            ["NORTH", "EAST"], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                ["NORTH", "WEST"], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                ["SOUTH", "EAST"], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                ["SOUTH", "WEST"], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.N.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.N.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NE.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NE.GetDisplayName()], x => x.Index);
-
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.E.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.E.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SE.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SE.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.S.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.S.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SW.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.SW.GetDisplayName()], x => x.Index);
-
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.W.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.W.GetDisplayName()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NW.ToString()], x => x.Index);
-
-        if (potentialStreetDirection.Count == 0)
-            potentialStreetDirection = sourceComponents.GetSequentialValueMatches(x => x.Value,
-                [StreetDirection.NW.GetDisplayName()], x => x.Index);
-
-
-        if (potentialStreetDirection.Count == 0)
+    public static bool IsMultiComponentEnum<TEnum>(this ParseableAddressComponent currentSourceAddressComponent,
+        ImmutableList<ParseableAddressComponent> allSourceComponents)
+        where TEnum : struct, Enum
+    {
+        foreach (var enumValue in Enum.GetValues<TEnum>())
         {
-            parsedStreetDirection = default;
-            selectedSourceComponents = [];
-            return false;
+            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
+            if (splitDisplayName.Length <= 1)
+            {
+                continue;
+            }
+
+            var hasSequentialValues =
+                currentSourceAddressComponent.HasSequentialValues(x => x.Value, allSourceComponents, splitDisplayName);
+            if (hasSequentialValues)
+            {
+                return true;
+            }
         }
 
-        var streetDirection = potentialStreetDirection.FirstOrDefault();
-
-        var directionString = string.Join(" ", streetDirection.Value.Select(x => x.Item.Value));
-
-        var streetDirectionParseSuccess =
-            StreetDirectionExtensions.TryParseStreetDirection(directionString, out var parsedDirection);
-
-        if (!streetDirectionParseSuccess)
-        {
-            parsedStreetDirection = default;
-            selectedSourceComponents = [];
-            return false;
-        }
-
-        parsedStreetDirection = parsedDirection;
-        selectedSourceComponents = streetDirection.Value.Select(x => x.Item).ToImmutableList();
-        return true;
+        return false;
     }
 
     public static bool IsAtSourcePropertyEnd(
@@ -428,4 +230,70 @@ public static class ValueParserExtensions
 
         return currentSourceComponent.Equals(lastComponent);
     }
+
+    public static TEnum ParseMultiComponentEnum<TEnum>(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents)
+        where TEnum : struct, Enum
+    {
+        return TryParseMultiComponentEnum<TEnum>(allSourceComponents, out TEnum parsedValue)
+            ? parsedValue
+            : throw new AddressSanitizerException(
+                $"Failed to parse value of type {typeof(TEnum).Name} from all source components.");
+    }
+
+    public static bool TryParseMultiComponentEnum<TEnum>(this IEnumerable<ParseableAddressComponent> allSourceComponents,
+        out TEnum parsedValue)
+        where TEnum : struct, Enum
+    {
+        foreach (var enumValue in Enum.GetValues<TEnum>())
+        {
+            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
+            var valueMatches = allSourceComponents.GetSequentialValueMatches(x => x.Value, splitDisplayName.ToList());
+            if (valueMatches.Any())
+            {
+                parsedValue = enumValue;
+                return true;
+            }
+        }
+        parsedValue = default;
+        return false;
+    }
+
+    public static string ParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
+        List<Regex> regularExpressions) =>
+        TryParseSequentialRegexMatch(sourceComponents, regularExpressions, out string parsedValue)
+            ? parsedValue
+            : throw new AddressSanitizerException($"Failed to parse sequential regex match.");
+
+    public static bool TryParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
+        List<Regex> regularExpressions, out ImmutableList<ParseableAddressComponent> selectedSourceComponents)
+    {
+        var regexMatches = sourceComponents.GetSequentialRegexMatches(x => x.Value, regularExpressions);
+
+        if (regexMatches.Count == 0)
+        {
+            selectedSourceComponents = [];
+            return false;
+        }
+
+        selectedSourceComponents = regexMatches.First().Value.Select(x => x.Item).ToImmutableList();
+        return true;
+    }
+
+    public static bool TryParseSequentialRegexMatch(this IEnumerable<ParseableAddressComponent> sourceComponents,
+        List<Regex> regularExpressions, out string parsedString)
+    {
+        var regexMatches = sourceComponents.GetSequentialRegexMatches(x => x.Value, regularExpressions);
+
+        if (!regexMatches.Any())
+        {
+            parsedString = string.Empty;
+            return false;
+        }
+
+        var foundValues = regexMatches.First().Value.Select(x => x.Item.Value);
+        var parsedStringValue = string.Join(" ", foundValues);
+        parsedString = parsedStringValue.Trim();
+        return true;
+    }
+
 }

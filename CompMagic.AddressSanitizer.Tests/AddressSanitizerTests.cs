@@ -226,8 +226,8 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual(sanitizedAddress.ToApiQueryString(), "2359+WHITE+BIRCH+LANE+FLOOR+3+LAUNDRY+JOLIET+ILLINOIS+60435");
-        Assert.AreEqual(new List<string>{"2359", "WHITE", "BIRCH", "LANE", "FLOOR", "3", "LAUNDRY", "JOLIET", "ILLINOIS", "60435"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual(sanitizedAddress.ToApiQueryString(), "2359+WHITE+BIRCH+LANE+FLOOR+3+LAUNDRY+JOLIET+ILLINOIS+60435+UNITED+STATES+OF+AMERICA");
+        Assert.AreEqual(new List<string>{"2359", "WHITE", "BIRCH", "LANE", "FLOOR", "3", "LAUNDRY", "JOLIET", "ILLINOIS", "60435", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
@@ -316,7 +316,7 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "13925",
-            StreetDirectionPrefix = StreetDirection.S,
+            StreetDirectionPrefix = Direction.S,
             Street = "SCHOOL",
             StreetSuffix = "STREET",
             Floor = 1,
@@ -343,7 +343,7 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "13925",
-            StreetDirectionPrefix = StreetDirection.S,
+            StreetDirectionPrefix = Direction.S,
             Street = "SCHOOL",
             StreetSuffix = "STREET",
             City = "RIVERDALE",
@@ -390,7 +390,7 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "835",
-            StreetDirectionPrefix = StreetDirection.S,
+            StreetDirectionPrefix = Direction.S,
             Street = "ORANGE",
             StreetSuffix = "STREET",
             City = "MONTURA RANCHES",
@@ -417,7 +417,7 @@ public sealed class AddressSanitizerTests
             HouseNumber = "17",
             Street = "A",
             StreetSuffix = "AVENUE",
-            StreetDirectionSuffix = StreetDirection.S,
+            StreetDirectionSuffix = Direction.S,
             Floor = 2,
             Unit = "APT B",
             City = "HARLOWTON",
@@ -441,7 +441,7 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "312 1/2",
-            StreetDirectionPrefix = StreetDirection.E,
+            StreetDirectionPrefix = Direction.E,
             Street = "HALIBURTON",
             StreetSuffix = "AVENUE",
             City = "DE WITT",
@@ -466,7 +466,7 @@ public void SanitizeAddress_Success_12()
     var expectedAddress = new SanitizedAddress
     {
         HouseNumber = "1023",
-        StreetDirectionPrefix = StreetDirection.SE,
+        StreetDirectionPrefix = Direction.SE,
         Street = "11TH",
         StreetSuffix = "STREET",
         City = "CAPE CORAL",
@@ -490,7 +490,7 @@ public void SanitizeAddress_Success_13()
     var expectedAddress = new SanitizedAddress
     {
         HouseNumber = "116 1/2",
-        StreetDirectionPrefix = StreetDirection.S,
+        StreetDirectionPrefix = Direction.S,
         Street = "BROADWAY",
         StreetSuffix = "STREET",
         City = "SILOAM SPRINGS",
