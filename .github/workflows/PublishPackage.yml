@@ -31,5 +31,5 @@ jobs:
       run: | 
         dotnet pack --configuration Release --output ./release
         cd ./release
-        dotnet nuget push **\*.nupkg -Source 'https://nuget.pkg.github.com/CompMagic/index.json' --api-key ${{secrets.NUGET_PUBLISH}} --skip-duplicate
+        nuget push **\*.nupkg -Source 'https://nuget.pkg.github.com/CompMagic/index.json' --api-key ${{secrets.NUGET_PUBLISH}} --skip-duplicate
       
