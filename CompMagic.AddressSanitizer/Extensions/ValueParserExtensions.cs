@@ -183,6 +183,7 @@ public static class ValueParserExtensions
         return DirectionExtensions.TryParseStreetDirection(combinedComponentValue, out Direction parsedDirection) ? parsedDirection : null;
     }
 
+
     public static bool IsMultiPartStreetDirection(this ParseableAddressComponent currentSourceComponent,
         ImmutableList<ParseableAddressComponent> allSourceComponents)
     {
@@ -202,7 +203,7 @@ public static class ValueParserExtensions
     {
         foreach (var enumValue in Enum.GetValues<TEnum>())
         {
-            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
+            var splitDisplayName = enumValue.GetDisplayName().ToUpper().Split(" ");
             if (splitDisplayName.Length <= 1)
             {
                 continue;
@@ -234,13 +235,37 @@ public static class ValueParserExtensions
         return currentSourceComponent.Equals(lastComponent);
     }
 
+
+    public static bool IsValueInSourceProperty<TKey>(this ParseableAddressComponent currentSourceComponent,
+        Expression<Func<ISanitizableAddress, TKey>> sourcePropertyExpression,
+        IEnumerable<ParseableAddressComponent> allSourceComponents)
+    {
+        var selectedSourceComponents = allSourceComponents
+            .Where(x => x.PropertyName.Equals(sourcePropertyExpression.GetMemberName())).ToList();
+
+        if (selectedSourceComponents.Count == 0)
+        {
+            return false;
+        }
+
+        foreach (var sourceComponent in selectedSourceComponents)
+        {
+            if (sourceComponent.Value.Equals(currentSourceComponent.Value))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static TEnum ParseMultiComponentEnum<TEnum>(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents)
         where TEnum : struct, Enum
     {
         return TryParseMultiComponentEnum<TEnum>(allSourceComponents, out TEnum parsedValue)
             ? parsedValue
             : throw new AddressSanitizerException(
-                $"Failed to parse value of type {typeof(TEnum).Name} from all source components.");
+                $"Failed to parse value of type {typeof(TEnum).Name} from source components.");
     }
 
     public static bool TryParseMultiComponentEnum<TEnum>(this IEnumerable<ParseableAddressComponent> allSourceComponents,
@@ -249,7 +274,7 @@ public static class ValueParserExtensions
     {
         foreach (var enumValue in Enum.GetValues<TEnum>())
         {
-            var splitDisplayName = enumValue.GetDisplayName().Split(" ");
+            var splitDisplayName = enumValue.GetDisplayName().ToUpper().Split(" ");
             var valueMatches = allSourceComponents.GetSequentialValueMatches(x => x.Value, splitDisplayName.ToList());
             if (valueMatches.Any())
             {

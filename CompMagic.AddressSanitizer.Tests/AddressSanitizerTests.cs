@@ -1,6 +1,8 @@
-﻿using CompMagic.AddressSanitizer.Components;
+﻿using System.Diagnostics;
+using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.EqualityComparers;
+using CompMagic.AddressSanitizer.Exceptions;
 
 namespace CompMagic.AddressSanitizer.Tests;
 
@@ -180,9 +182,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddresses_Success_1()
     {
-        
         var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(1)!, out SanitizedAddress? sanitizedAddress);
-        
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "2594 B",
@@ -305,8 +305,8 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("BOX+39+HC+33+COMPTON+ARKANSAS+72624", sanitizedAddress.ToApiQueryString());
-        Assert.AreEqual(new List<string> {"BOX", "39", "HC", "33", "COMPTON", "ARKANSAS", "72624"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual("BOX+39+HC+33+COMPTON+ARKANSAS+72624+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual(new List<string> {"BOX", "39", "HC", "33", "COMPTON", "ARKANSAS", "72624", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
@@ -380,7 +380,7 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("56+GREENBRIER+STREET+2-105+MARCO+ISLAND+FLORIDA+34145", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("56+GREENBRIER+STREET+2-105+MARCO+ISLAND+FLORIDA+34145+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
     }
 
     [TestMethod]
@@ -404,7 +404,7 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("835+SOUTH+ORANGE+STREET+MONTURA+RANCHES+FLORIDA+33440", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("835+SOUTH+ORANGE+STREET+MONTURA+RANCHES+FLORIDA+33440+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
     }
 
 
@@ -431,7 +431,7 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("17+A+AVENUE+SOUTH+FLOOR+2+APT+B+HARLOWTON+MONTANA+59036", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("17+A+AVENUE+SOUTH+FLOOR+2+APT+B+HARLOWTON+MONTANA+59036+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
     }
 
     [TestMethod]
@@ -455,7 +455,7 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("312+1/2+EAST+HALIBURTON+AVENUE+DE+WITT+ARKANSAS+72042", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("312+1/2+EAST+HALIBURTON+AVENUE+DE+WITT+ARKANSAS+72042+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
     }
 
 
@@ -473,14 +473,14 @@ public void SanitizeAddress_Success_12()
         StateCode = State.FL,
         ZipCode = 33990,
         CountryCode = Country.US,
-        Formatted = "1023 SOUTHEAST 11TH STREET, CAPE CORAL, FLORIDA 33990, UNITED STATES OF AMERICA"
+        Formatted = "1023 SOUTH EAST 11TH STREET, CAPE CORAL, FLORIDA 33990, UNITED STATES OF AMERICA"
     };
 
     Assert.IsTrue(results.Success);
     Assert.IsNull(results.ErrorMessage);
     Assert.IsNotNull(sanitizedAddress);
     Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("1023+SOUTHEAST+11TH+STREET+CAPE+CORAL+FLORIDA+33990", sanitizedAddress.ToApiQueryString());
+    Assert.AreEqual("1023+SOUTH+EAST+11TH+STREET+CAPE+CORAL+FLORIDA+33990+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
 }
 
 [TestMethod]
@@ -504,7 +504,7 @@ public void SanitizeAddress_Success_13()
     Assert.IsNull(results.ErrorMessage);
     Assert.IsNotNull(sanitizedAddress);
     Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("116+1/2+SOUTH+BROADWAY+STREET+SILOAM+SPRINGS+ARKANSAS+72761", sanitizedAddress.ToApiQueryString());
+    Assert.AreEqual("116+1/2+SOUTH+BROADWAY+STREET+SILOAM+SPRINGS+ARKANSAS+72761+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
 }
 
 [TestMethod]
@@ -528,7 +528,7 @@ public void SanitizeAddress_Success_14()
     Assert.IsNull(results.ErrorMessage);
     Assert.IsNotNull(sanitizedAddress);
     Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("7+D+AND+J+ROAD+BUILDING+B+STUTTGART+ARKANSAS+72160", sanitizedAddress.ToApiQueryString());
+    Assert.AreEqual("7+D+AND+J+ROAD+BUILDING+B+STUTTGART+ARKANSAS+72160+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
 }
 
 [TestMethod]
@@ -551,131 +551,179 @@ public void SanitizeAddress_Success_15()
     Assert.IsNull(results.ErrorMessage);
     Assert.IsNotNull(sanitizedAddress);
     Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715", sanitizedAddress.ToApiQueryString());
+    Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
 }
 
     #endregion
 
 
     #region Sanitize Failure Tests
-    /*
+
     [TestMethod]
     public void SanitizeAddress_Failed_NullStreetAddress()
     {
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>(null, "Janesville", "Wisconsin", "53545", "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("", "Janesville", "Wisconsin", "53545", "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("  ", "Janesville", "Wisconsin", "53545", "US");
-        });
+        var results = _addressSanitizer.TrySanitize(null, "Janesville", "Wisconsin", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
     }
+
+    [TestMethod]
+    public void SanitizeAddress_Failed_EmptyStreetAddress()
+    {
+        var results = _addressSanitizer.TrySanitize(string.Empty, "Janesville", "Wisconsin", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Failed_StreetAddressWhiteSpace()
+    {
+        var results = _addressSanitizer.TrySanitize("  ", "Janesville", "Wisconsin", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
 
 
     [TestMethod]
     public void SanitizeAddress_Failed_NullCity()
     {
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", string.Empty, "Wisconsin", "53545", "US");
-        });
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", null, "Wisconsin", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
 
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", null, "Wisconsin", "53545", "US");
-        });
+    [TestMethod]
+    public void SanitizedAddress_Failed_EmptyCity()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", string.Empty, "Wisconsin", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
 
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "    ", "Wisconsin", "53545", "US");
-        });
+
+    [TestMethod]
+    public void SanitizedAddress_Failed_NullCity()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "  ", "Wisconsin", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
     }
 
 
     [TestMethod]
     public void SanitizeAddress_Failed_NullState()
     {
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", string.Empty, "53545", "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", null, "53545", "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "   ", "53545", "US");
-        });
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", null, "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
     }
 
     [TestMethod]
-    public void SanitizeAddress_Failed_InvalidZipcode()
+    public void SanitizedAddress_Failed_EmptyState()
     {
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", string.Empty, "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", null, "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", " ", "US");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", "5354", "US");
-        });
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", string.Empty, "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
     }
 
     [TestMethod]
-    public void SanitizeAddress_Failed_InvalidCountryCode()
+    public void SanitizedAddress_Failed_WhiteSpaceState()
     {
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", "53545", "");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", "53545", null);
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", "53545", "  ");
-        });
-
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            var addressSanitizer = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>("927 Walker St.", "Janesville", "Wisconsin", "53545", "USA");
-        });
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "  ", "53545", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
     }
 
     [TestMethod]
-    public void SanitizeAddress_Failed_MultipleHouseNumbers()
+    public void SanitizeAddress_Failed_NullZipcode()
     {
-        Assert.ThrowsException<AddressSanitizerException>(() =>
-        {
-            _ = new CompMagic.Utilities.AddressSanitizer.AddressSanitizer<SanitizableAddress, SanitizedAddress>(_testAddresses.GetValueOrDefault(9)!);
-        });
-    }
-    */
 
-#endregion
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", null, "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Failed_EmptyZipCode()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", string.Empty, "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Failed_WhiteSpaceZipCode()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin",  "  ", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Failed_IncompleteZipCode()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "5354", "US",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Failed_NullCountry()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "53545", null,
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Failed_EmptyCountry()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "53545", string.Empty,
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Failed_WhiteSpaceCountry()
+    {
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "53545", "  ",
+            out SanitizedAddress? sanitizedAddress);
+        Assert.IsFalse(results.Success);
+        Assert.IsNotNull(results.ErrorMessage);
+        Assert.IsNull(sanitizedAddress);
+    }
+
+    #endregion
 
 }

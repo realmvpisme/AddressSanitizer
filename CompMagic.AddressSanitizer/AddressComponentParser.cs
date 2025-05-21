@@ -66,18 +66,18 @@ internal class AddressComponentParser
         //!!WARNING!! The order these properties are set in is very important because it controls the order in which each target value is parsed which can in turn effect the parsed value. !!WARNING!!
         var sanitizedAddressResult = new SanitizedAddress
         {
-            HouseNumber = parseComponents(x => x.HouseNumber),
+            ZipCode = parseComponents(x => x.ZipCode),
+            CountryCode = parseComponents(x => x.CountryCode),
+            StateCode = parseComponents(x => x.StateCode),
+            City = parseComponents(x => x.City),
+            StreetSuffix = parseComponents(x => x.StreetSuffix),
             StreetDirectionPrefix = parseComponents(x => x.StreetDirectionPrefix),
             StreetDirectionSuffix = parseComponents(x => x.StreetDirectionSuffix),
-            StreetSuffix = parseComponents(x => x.StreetSuffix),
-            Building = parseComponents(x => x.Building),
             Floor = parseComponents(x => x.Floor),
+            HouseNumber = parseComponents(x => x.HouseNumber),
+            Building = parseComponents(x => x.Building),
             Unit = parseComponents(x => x.Unit),
             Street = parseComponents(x => x.Street),
-            City = parseComponents(x => x.City),
-            StateCode = parseComponents(x => x.StateCode),
-            ZipCode = parseComponents(x => x.ZipCode),
-            CountryCode = parseComponents(x => x.CountryCode)
         };
         sanitizedAddressResult.Formatted = ToFormattedAddressString(sanitizedAddressResult);
         return sanitizedAddressResult;
@@ -108,6 +108,12 @@ internal class AddressComponentParser
         if (targetMatchResults.MatchingSourceComponents.Count == 0 && isTargetPropertyNullable)
         {
             return default;
+        }
+
+        if (targetMatchResults.MatchingSourceComponents.Count == 0 && !isTargetPropertyNullable)
+        {
+            throw new AddressSanitizerException(
+                $"Failed to parse value for required target property {targetPropertyName}. No matching source components were found.");
         }
 
         var selectedMatchScenario =

@@ -12,6 +12,10 @@
     </ItemGroup>
 
     <ItemGroup>
+      <EmbeddedResource Update="Resources\HouseNumberDesignations\HouseNumberDesignations.resx">
+        <Generator>ResXFileCodeGenerator</Generator>
+        <LastGenOutput>HouseNumberDesignations.Designer.cs</LastGenOutput>
+      </EmbeddedResource>
       <EmbeddedResource Update="Resources\StreetSuffixTranslations\StreetSuffixTranslations.resx">
         <Generator>ResXFileCodeGenerator</Generator>
         <LastGenOutput>StreetSuffixTranslations.Designer.cs</LastGenOutput>
@@ -19,6 +23,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Compile Update="Resources\HouseNumberDesignations\HouseNumberDesignations.Designer.cs">
+        <DesignTime>True</DesignTime>
+        <AutoGen>True</AutoGen>
+        <DependentUpon>HouseNumberDesignations.resx</DependentUpon>
+      </Compile>
       <Compile Update="Resources\StreetSuffixTranslations\StreetSuffixTranslations.Designer.cs">
         <DesignTime>True</DesignTime>
         <AutoGen>True</AutoGen>

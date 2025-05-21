@@ -79,7 +79,13 @@ public class AddressSanitizer
         if (!string.IsNullOrEmpty(OriginalSource?.Street))
             stringBuilder
                 .Append(" ")
-                .Append(OriginalSource.StreetDirectionSuffix);
+                .Append(OriginalSource.Street);
+
+        if (!string.IsNullOrEmpty(OriginalSource?.StreetDirectionSuffix))
+        {
+            stringBuilder.Append(" ")
+                .Append(OriginalSource?.StreetDirectionSuffix);
+        }
 
         if (!string.IsNullOrEmpty(OriginalSource?.Unit))
             stringBuilder.Append(" ")

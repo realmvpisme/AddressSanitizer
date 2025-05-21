@@ -36,7 +36,7 @@ internal class AddressComponentEvaluator
                         .. targetMatchResult.MatchingSourceComponents.Where(x => !TargetedSourceComponents.Contains(x))
                     ], targetMatchResult.MatchingScenarioNumber);
 
-                    targetMatchResult.MatchingSourceComponents.Where(x => !TargetedSourceComponents.Contains(x) && !IgnoredSourceComponents.Contains(x)).ToImmutableList();
+                //filteredMatchResult = filterTargetedComponentsBySequentialMatch(filteredMatchResult);
 
                 TargetedSourceComponents.AddRange(filteredMatchResult.MatchingSourceComponents);
 
@@ -55,6 +55,26 @@ internal class AddressComponentEvaluator
         //No matches were not found but target property is not nullable.
         throw new AddressSanitizerException(
             $"Source component evaluation failed for non-nullable target property {targetPropertyName}. All match scenarios failed.");
+    }
+
+    public TargetMatchResult filterTargetedComponentsBySequentialMatch(TargetMatchResult sourceTargetMatchResult)
+    {
+        if (sourceTargetMatchResult.MatchingSourceComponents.Count == 0)
+        {
+            return sourceTargetMatchResult;
+        }
+
+        var orderedTargetedComponents =
+            TargetedSourceComponents.OrderBy(x => x.SubComponents.Select(p => p.CharacterIndex).Min()).ToList();
+
+        var targetedSequentialValuesMatch = orderedTargetedComponents.Where(x => x.HasSequentialValues(y => y.Value,
+            orderedTargetedComponents, sourceTargetMatchResult.MatchingSourceComponents.Select(p => p.Value)));
+
+        var filteredComponents =
+            sourceTargetMatchResult.MatchingSourceComponents.Where(x => !targetedSequentialValuesMatch.Contains(x));
+
+        return new TargetMatchResult(filteredComponents.ToImmutableList(),
+            sourceTargetMatchResult.MatchingScenarioNumber);
     }
 
     private TargetMatchResult evaluateSourceComponents(ITargetMatchScenario targetMatchScenario,
