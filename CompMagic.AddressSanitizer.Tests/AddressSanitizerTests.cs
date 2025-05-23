@@ -1,8 +1,7 @@
-﻿using System.Diagnostics;
-using CompMagic.AddressSanitizer.Components;
+﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.EqualityComparers;
-using CompMagic.AddressSanitizer.Exceptions;
+using CompMagic.AddressSanitizer.Tests.TestHelpers;
 
 namespace CompMagic.AddressSanitizer.Tests;
 
@@ -536,6 +535,29 @@ public void SanitizeAddress_Success_15()
 {
     var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(15)!, out SanitizedAddress? sanitizedAddress);
     var expectedAddress = new SanitizedAddress
+    {
+        HouseNumber = "39",
+        Street = "QUANTOCK HILLS",
+        StreetSuffix = "DRIVE",
+        City = "BELLA VISTA",
+        StateCode = State.AR,
+        ZipCode = 72715,
+        CountryCode = Country.US,
+        Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
+    };
+
+    Assert.IsTrue(results.Success);
+    Assert.IsNull(results.ErrorMessage);
+    Assert.IsNotNull(sanitizedAddress);
+    Assert.AreEqual(expectedAddress, sanitizedAddress);
+    Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+}
+
+[TestMethod]
+public void SanitizeAddress_Success_15_DerivedReturnType()
+{
+    var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(15)!, out ValidatedAddress? sanitizedAddress);
+    var expectedAddress = new ValidatedAddress
     {
         HouseNumber = "39",
         Street = "QUANTOCK HILLS",

@@ -23,14 +23,14 @@ public class AddressSanitizer
     }
     public SanitizerResult TrySanitize<TSanitizableAddress, TSanitizedAddress>(TSanitizableAddress sanitizableAddress, out TSanitizedAddress? sanitizedAddress)
         where TSanitizableAddress : class, ISanitizableAddress
-        where TSanitizedAddress : class, ISanitizedAddress
+        where TSanitizedAddress : class, ISanitizedAddress, new()
     {
         OriginalSource = sanitizableAddress;
         try
         {
             _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
                 Options.TargetMatchScenarios.ToImmutableList(), _logger);
-            sanitizedAddress = _componentParser.Parse() as TSanitizedAddress;
+            sanitizedAddress = _componentParser.Parse<TSanitizedAddress>();
             return new SanitizerResult(true, null);
         }
         catch (AddressSanitizerException e)
@@ -48,11 +48,11 @@ public class AddressSanitizer
     }
 
     public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string city, string state, string zipCode, string country, out TSanitizedAddress? sanitizedAddress)
-    where TSanitizedAddress : class, ISanitizedAddress => TrySanitize(streetAddress, null, city, state, zipCode, country, out sanitizedAddress);
+    where TSanitizedAddress : class, ISanitizedAddress, new() => TrySanitize(streetAddress, null, city, state, zipCode, country, out sanitizedAddress);
 
     public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string? unit, string city, string state,
         string zipCode, string country, out TSanitizedAddress? sanitizedAddress)
-    where TSanitizedAddress : class, ISanitizedAddress
+    where TSanitizedAddress : class, ISanitizedAddress, new()
     {
         var sanitizableAddress = new SanitizableAddress
         {

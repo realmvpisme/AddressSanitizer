@@ -4,21 +4,21 @@ namespace CompMagic.AddressSanitizer.Interfaces;
 
 public interface ISanitizedAddress
 {
-    string HouseNumber { get; }
-    Direction? StreetDirectionPrefix { get; }
-    string Street { get; } 
-    Direction? StreetDirectionSuffix { get; }
-    string? StreetSuffix { get; }
-    string? Unit { get; }
-    string? Building { get; }
-    int? Floor { get; }
-    string City { get; }
-    State StateCode { get; }
-    string State { get; }
-    int ZipCode { get; }
-    Country CountryCode { get; }
-    string Country { get; }
-    string Formatted { get; }
+    string HouseNumber { get; set; }
+    Direction? StreetDirectionPrefix { get; set; }
+    string Street { get; set; } 
+    Direction? StreetDirectionSuffix { get; set; }
+    string? StreetSuffix { get; set; }
+    string? Unit { get; set; }
+    string? Building { get; set; }
+    int? Floor { get; set; }
+    string City { get; set; }
+    State StateCode { get; set; }
+    string State { get; set; }
+    int ZipCode { get; set; }
+    Country CountryCode { get; set; }
+    string Country { get; set; }
+    string Formatted { get; set; }
 
     string ToApiQueryString();
 

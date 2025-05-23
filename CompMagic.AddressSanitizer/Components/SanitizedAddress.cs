@@ -1,7 +1,7 @@
-using System.Text;
 using CompMagic.AddressSanitizer.Enums;
-using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Interfaces;
+using System.Text;
+using CompMagic.AddressSanitizer.Extensions;
 
 namespace CompMagic.AddressSanitizer.Components;
 
@@ -17,10 +17,23 @@ public class SanitizedAddress : ISanitizedAddress
     public int? Floor { get; set; }
     public string City { get; set; }
     public State StateCode { get; set; }
-    public string State => StateCode.GetDisplayName().ToUpper();
+
+    private string _state;
+    public virtual string State
+    {
+        get => !string.IsNullOrEmpty(_state) ? _state : StateCode.GetDisplayName().ToUpper();
+        set => _state = value;
+    }
+
     public int ZipCode { get; set; }
     public Country CountryCode { get; set; }
-    public string Country => CountryCode.GetDisplayName().ToUpper();
+
+    private string _country;
+    public virtual string Country
+    {
+        get => !string.IsNullOrEmpty(_country) ? _country : CountryCode.GetDisplayName().ToUpper();
+        set => _country = value;
+    }
     public string Formatted { get; set; }
     public string ToApiQueryString()
     {
@@ -52,7 +65,7 @@ public class SanitizedAddress : ISanitizedAddress
             return false;
         }
 
-        var properties = typeof(ISanitizedAddress).GetProperties();
+        var properties = GetType().GetProperties();
 
         foreach (var property in properties)
         {

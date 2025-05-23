@@ -61,10 +61,11 @@ internal class AddressComponentParser
     public ImmutableList<ParseableAddressComponent> SourceComponents { get; private set; } = [];
     public ImmutableList<ITargetMatchScenario> TargetMatchScenarios { get; } = [];
 
-    public ISanitizedAddress Parse()
+    public TSanitizedAddress Parse<TSanitizedAddress>()
+    where TSanitizedAddress : ISanitizedAddress, new()
     {
         //!!WARNING!! The order these properties are set in is very important because it controls the order in which each target value is parsed which can in turn effect the parsed value. !!WARNING!!
-        var sanitizedAddressResult = new SanitizedAddress
+        var sanitizedAddressResult = new TSanitizedAddress()
         {
             ZipCode = parseComponents(x => x.ZipCode),
             CountryCode = parseComponents(x => x.CountryCode),
