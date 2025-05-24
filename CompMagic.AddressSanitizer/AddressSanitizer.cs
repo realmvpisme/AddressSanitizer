@@ -4,8 +4,6 @@ using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using System.Collections.Immutable;
 using System.Text;
-using CompMagic.AddressSanitizer.Configuration;
-using Microsoft.Extensions.Logging;
 
 namespace CompMagic.AddressSanitizer;
 
@@ -14,12 +12,10 @@ public class AddressSanitizer
     public AddressSanitizerOptions<ISanitizedAddress> Options { get; }
     public ISanitizableAddress? OriginalSource { get; private set; }
     private AddressComponentParser? _componentParser;
-    private ILogger _logger;
 
-    public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null, ILogger? logger = null)
+    public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null)
     {
         Options = options ?? new AddressSanitizerOptions<ISanitizedAddress>();
-        _logger = logger ?? DefaultLoggerFactory.CreateConsoleLogger();
     }
     public SanitizerResult TrySanitize<TSanitizableAddress, TSanitizedAddress>(TSanitizableAddress sanitizableAddress, out TSanitizedAddress? sanitizedAddress)
         where TSanitizableAddress : class, ISanitizableAddress
@@ -29,21 +25,22 @@ public class AddressSanitizer
         try
         {
             _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
-                Options.TargetMatchScenarios.ToImmutableList(), _logger);
-            sanitizedAddress = _componentParser.Parse<TSanitizedAddress>();
-            return new SanitizerResult(true, null);
+                Options.TargetMatchScenarios.ToImmutableList());
+            var parseResults = _componentParser.Parse<TSanitizedAddress>();
+            sanitizedAddress = parseResults.SanitizedAddress;
+            return new SanitizerResult(true, null, parseResults.TargetMatchResults);
         }
         catch (AddressSanitizerException e)
         {
             sanitizedAddress = null;
             return new SanitizerResult(false,
-                $"Failed to parse address {originalSourceToString()}. The following error occured: {e.Message}");
+                $"Failed to parse address {originalSourceToString()}. The following error occured: {e.Message}", null);
         }
         catch (Exception e)
         {
             sanitizedAddress = null;
             return new SanitizerResult(false,
-                $"Failed to parse address {originalSourceToString()}. An unhandled exception occured: {e.Message}");
+                $"Failed to parse address {originalSourceToString()}. An unhandled exception occured: {e.Message}", null);
         }
     }
 

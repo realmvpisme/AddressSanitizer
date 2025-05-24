@@ -7,7 +7,6 @@ using System.Collections.Immutable;
 using System.Linq.Expressions;
 using System.Text;
 using System.Text.RegularExpressions;
-using Microsoft.Extensions.Logging;
 
 // ReSharper disable ComplexConditionExpression
 
@@ -16,16 +15,14 @@ namespace CompMagic.AddressSanitizer;
 internal class AddressComponentParser
 {
     private readonly Regex _validCharacterRegex;
-    private readonly ILogger _logger;
     private readonly AddressComponentEvaluator _componentEvaluator;
 
 
-    public AddressComponentParser(ISanitizableAddress sanitizableAddress, Regex validCharacterExpression, ImmutableList<ITargetMatchScenario> targetMatchScenarios, ILogger logger)
+    public AddressComponentParser(ISanitizableAddress sanitizableAddress, Regex validCharacterExpression, ImmutableList<ITargetMatchScenario> targetMatchScenarios)
     {
         _validCharacterRegex = validCharacterExpression;
         TargetMatchScenarios = targetMatchScenarios;
-        _logger = logger;
-        _componentEvaluator = new AddressComponentEvaluator(logger);
+        _componentEvaluator = new AddressComponentEvaluator();
 
         setComponentValues(sanitizableAddress.HouseNumber, x => x.HouseNumber);
         setComponentValues(sanitizableAddress.StreetDirectionPrefix, x => x.StreetDirectionPrefix);
@@ -61,30 +58,68 @@ internal class AddressComponentParser
     public ImmutableList<ParseableAddressComponent> SourceComponents { get; private set; } = [];
     public ImmutableList<ITargetMatchScenario> TargetMatchScenarios { get; } = [];
 
-    public TSanitizedAddress Parse<TSanitizedAddress>()
+    public (TSanitizedAddress SanitizedAddress, Dictionary<string, TargetMatchResult> TargetMatchResults) Parse<TSanitizedAddress>()
     where TSanitizedAddress : ISanitizedAddress, new()
     {
+        Dictionary<string, TargetMatchResult> targetMatchResults = new();
+
         //!!WARNING!! The order these properties are set in is very important because it controls the order in which each target value is parsed which can in turn effect the parsed value. !!WARNING!!
+        var parseZipCodeResults = parseComponents(x => x.ZipCode);
+        targetMatchResults.Add(nameof(ISanitizedAddress.ZipCode), parseZipCodeResults.MatchResult);
+
+        var parseCountryCodeResults = parseComponents(x => x.CountryCode);
+        targetMatchResults.Add(nameof(ISanitizedAddress.CountryCode), parseCountryCodeResults.MatchResult);
+
+        var parseStateCodeResults = parseComponents(x => x.StateCode);
+        targetMatchResults.Add(nameof(ISanitizedAddress.StateCode), parseStateCodeResults.MatchResult);
+
+        var parseCityResults = parseComponents(x => x.City);
+        targetMatchResults.Add(nameof(ISanitizedAddress.City), parseCityResults.MatchResult);
+
+        var parseStreetSuffixResults = parseComponents(x => x.StreetSuffix);
+        targetMatchResults.Add(nameof(ISanitizedAddress.StreetSuffix), parseStreetSuffixResults.MatchResult);
+
+        var parseStreetDirectionPrefixResults = parseComponents(x => x.StreetDirectionPrefix);
+        targetMatchResults.Add(nameof(ISanitizedAddress.StreetDirectionPrefix), parseStreetDirectionPrefixResults.MatchResult);
+
+        var parseStreetDirectionSuffixResults = parseComponents(x => x.StreetDirectionSuffix);
+        targetMatchResults.Add(nameof(ISanitizedAddress.StreetDirectionSuffix), parseStreetDirectionSuffixResults.MatchResult);
+
+        var parseFloorResults = parseComponents(x => x.Floor);
+        targetMatchResults.Add(nameof(ISanitizedAddress.Floor), parseFloorResults.MatchResult);
+
+        var parseHouseNumberResults = parseComponents(x => x.HouseNumber);
+        targetMatchResults.Add(nameof(ISanitizedAddress.HouseNumber), parseHouseNumberResults.MatchResult);
+
+        var parseBuildingResults = parseComponents(x => x.Building);
+        targetMatchResults.Add(nameof(ISanitizedAddress.Building), parseBuildingResults.MatchResult);
+
+        var parseUnitResults = parseComponents(x => x.Unit);
+        targetMatchResults.Add(nameof(ISanitizedAddress.Unit), parseUnitResults.MatchResult);
+
+        var parseStreetResults = parseComponents(x => x.Street);
+        targetMatchResults.Add(nameof(ISanitizedAddress.Street), parseStreetResults.MatchResult);
+
         var sanitizedAddressResult = new TSanitizedAddress()
         {
-            ZipCode = parseComponents(x => x.ZipCode),
-            CountryCode = parseComponents(x => x.CountryCode),
-            StateCode = parseComponents(x => x.StateCode),
-            City = parseComponents(x => x.City),
-            StreetSuffix = parseComponents(x => x.StreetSuffix),
-            StreetDirectionPrefix = parseComponents(x => x.StreetDirectionPrefix),
-            StreetDirectionSuffix = parseComponents(x => x.StreetDirectionSuffix),
-            Floor = parseComponents(x => x.Floor),
-            HouseNumber = parseComponents(x => x.HouseNumber),
-            Building = parseComponents(x => x.Building),
-            Unit = parseComponents(x => x.Unit),
-            Street = parseComponents(x => x.Street),
+            ZipCode = parseZipCodeResults.ParsedValue,
+            CountryCode = parseCountryCodeResults.ParsedValue,
+            StateCode = parseStateCodeResults.ParsedValue,
+            City = parseCityResults.ParsedValue,
+            StreetSuffix = parseStreetSuffixResults.ParsedValue,
+            StreetDirectionPrefix = parseStreetDirectionPrefixResults.ParsedValue,
+            StreetDirectionSuffix = parseStreetDirectionSuffixResults.ParsedValue,
+            Floor = parseFloorResults.ParsedValue,
+            HouseNumber = parseHouseNumberResults.ParsedValue,
+            Building = parseBuildingResults.ParsedValue,
+            Unit = parseUnitResults.ParsedValue,
+            Street = parseStreetResults.ParsedValue
         };
         sanitizedAddressResult.Formatted = ToFormattedAddressString(sanitizedAddressResult);
-        return sanitizedAddressResult;
+        return (sanitizedAddressResult, targetMatchResults);
     }
 
-    private TKey parseComponents<TKey>(Expression<Func<ISanitizedAddress, TKey>> targetPropertyExpression)
+    private (TKey ParsedValue, TargetMatchResult MatchResult) parseComponents<TKey>(Expression<Func<ISanitizedAddress, TKey>> targetPropertyExpression)
     {
         var isTargetPropertyNullable = typeof(ISanitizedAddress).IsPropertyNullable(targetPropertyExpression.GetMemberName());
         var relevantTargetMatchScenarios =
@@ -137,18 +172,18 @@ internal class AddressComponentParser
             $"Failed to parse value for target property {targetPropertyExpression.GetMemberName()}. A valid parser callback expression was not found.");
     }
 
-    private TKey parseTargetValue<TKey>(TargetMatchResult matchResult,
+    private (TKey ParsedValue, TargetMatchResult MatchResult) parseTargetValue<TKey>(TargetMatchResult matchResult,
         RelativeValueParserCallback<TKey, ParseableAddressComponent> valueParserCallback)
     {
         TKey parsedResult = valueParserCallback.Invoke(matchResult.MatchingSourceComponents[0], matchResult.MatchingSourceComponents);
-        return parsedResult;
+        return (parsedResult, matchResult);
     }
 
-    private TKey parseTargetValue<TKey>(TargetMatchResult matchResult,
+    private (TKey ParsedValue, TargetMatchResult MatchResult) parseTargetValue<TKey>(TargetMatchResult matchResult,
         ValueParserCallback<TKey, ParseableAddressComponent> valueParserCallback)
     {
         var parsedResult = valueParserCallback.Invoke(matchResult.MatchingSourceComponents.First());
-        return parsedResult;
+        return (parsedResult, matchResult);
     }
 
     public static string ToFormattedAddressString(ISanitizedAddress sanitizedAddress)
@@ -231,9 +266,8 @@ internal class AddressComponentParser
         var results = new List<AddressComponent<string>>();
 
         var trimmedValue = trimInvalidCharacters(inputValue.ToUpper());
-        _logger.LogError("No valid characters found in source address.");
         if (string.IsNullOrEmpty(trimmedValue))
-            throw new AddressSanitizerException("No valid characters found in source address.");
+            throw new AddressSanitizerException("Failed to create source address components. No valid characters found in source address.");
         var splitStringValue = trimmedValue.Split(" ");
         var maxSubComponentIndex = getMaxSubComponentIndex();
         var maxComponentIndex = getMaxComponentIndex();
