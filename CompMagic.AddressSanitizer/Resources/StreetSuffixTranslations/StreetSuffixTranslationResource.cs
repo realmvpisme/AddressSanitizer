@@ -41,7 +41,7 @@ public static class StreetSuffixTranslationResource
         }
 
         var replacementSuffix = suffixTranslations.FirstOrDefault(x => x.Key.ToUpper().Equals(originalValue.ToUpper()) ||
-                                                                       x.Value.FirstOrDefault(y => y.ToUpper().Equals(originalValue.ToUpper())) != null);
+                                                                       x.Value.Any(y => y.ToUpper().Equals(originalValue.ToUpper())));
         if (replacementSuffix.Key != null)
         {
             return replacementSuffix.Key;

@@ -174,6 +174,16 @@ public sealed class AddressSanitizerTests
             ZipCode = "72715",
             Country = "us"
         });
+
+        _testAddresses.Add(16, new SanitizableAddress
+        {
+            HouseNumber = "2961",
+            Street = "N Bluegrass Pl",
+            City = "Fayetteville",
+            State = "AR",
+            ZipCode = "72704",
+            Country = "us"
+        });
     }
 
     #region Sanitize Success Tests
@@ -574,6 +584,32 @@ public void SanitizeAddress_Success_15_DerivedReturnType()
     Assert.IsNotNull(sanitizedAddress);
     Assert.AreEqual(expectedAddress, sanitizedAddress);
     Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+}
+
+[TestMethod]
+public void SanitizeAddress_Success_16()
+{
+    var results =
+        _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(16)!, out ValidatedAddress? sanitizedAddress);
+    var expectedAddress = new ValidatedAddress
+    {
+        HouseNumber = "2961",
+        Street = "BLUEGRASS",
+        StreetDirectionPrefix = Direction.N,
+        StreetSuffix = "PLACE",
+        City = "FAYETTEVILLE",
+        State = "ARKANSAS",
+        StateCode = State.AR,
+        ZipCode = 72704,
+        Country = "UNITED STATES OF AMERICA",
+        CountryCode = Country.US,
+        Formatted = "2961 NORTH BLUEGRASS PLACE, FAYETTEVILLE, ARKANSAS 72704, UNITED STATES OF AMERICA"
+    };
+
+    Assert.IsTrue(results.Success);
+    Assert.IsNull(results.ErrorMessage);
+    Assert.IsNotNull(sanitizedAddress);
+    Assert.AreEqual(expectedAddress, sanitizedAddress);
 }
 
     #endregion
