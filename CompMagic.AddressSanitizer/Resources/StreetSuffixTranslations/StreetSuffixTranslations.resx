@@ -505,7 +505,7 @@
     <value>PNES</value>
   </data>
   <data name="PLACE" xml:space="preserve">
-    <value>SHORE</value>
+    <value>PL,PLC</value>
   </data>
   <data name="PLAIN" xml:space="preserve">
     <value>PLN</value>
