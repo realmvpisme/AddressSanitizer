@@ -179,6 +179,8 @@ public sealed class AddressSanitizerTests
         {
             HouseNumber = "2961",
             Street = "N Bluegrass Pl",
+            StreetDirectionPrefix = "",
+            StreetDirectionSuffix = "",
             City = "Fayetteville",
             State = "AR",
             ZipCode = "72704",
@@ -610,6 +612,18 @@ public void SanitizeAddress_Success_16()
     Assert.IsNull(results.ErrorMessage);
     Assert.IsNotNull(sanitizedAddress);
     Assert.AreEqual(expectedAddress, sanitizedAddress);
+}
+
+[TestMethod]
+public void SanitizedAddress_Parallel_Success()
+{
+    Parallel.ForEach(_testAddresses, new ParallelOptions { MaxDegreeOfParallelism = 5 }, testAddress =>
+    {
+        var results = _addressSanitizer.TrySanitize(testAddress.Value, out SanitizedAddress? sanitizedAddress);
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+    });
 }
 
     #endregion
