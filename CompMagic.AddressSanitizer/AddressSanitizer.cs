@@ -11,7 +11,6 @@ public class AddressSanitizer
 {
     public AddressSanitizerOptions<ISanitizedAddress> Options { get; }
     public ISanitizableAddress? OriginalSource { get; private set; }
-    private AddressComponentParser? _componentParser;
 
     public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null)
     {
@@ -24,9 +23,9 @@ public class AddressSanitizer
         OriginalSource = sanitizableAddress;
         try
         {
-            _componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
+            var componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
                 Options.TargetMatchScenarios.ToImmutableList());
-            var parseResults = _componentParser.Parse<TSanitizedAddress>();
+            var parseResults = componentParser.Parse<TSanitizedAddress>();
             sanitizedAddress = parseResults.SanitizedAddress;
             return new SanitizerResult(true, null, parseResults.TargetMatchResults);
         }
