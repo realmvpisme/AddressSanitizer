@@ -12,8 +12,9 @@ namespace CompMagic.AddressSanitizer.Extensions;
 
 public static class ValueParserExtensions
 {
-    public static bool HasRegexMatch(this ParseableAddressComponent currentSourceComponent, Regex matchExpression)
+    public static bool HasRegexMatch(this ParseableAddressComponent? currentSourceComponent, Regex matchExpression)
     {
+        if (currentSourceComponent == null) return false;
         return matchExpression.IsMatch(currentSourceComponent.Value);
     }
 
@@ -25,8 +26,9 @@ public static class ValueParserExtensions
 
 
     public static bool IsFirstSubComponentIndexGreaterThanMedian(
-        this ParseableAddressComponent currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents)
+        this ParseableAddressComponent? currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents)
     {
+        if (currentSourceComponent == null) return false;
         var medianSubComponentIndex = allSourceComponents
             .SelectMany(x => x.SubComponents)
             .Select(x => x.CharacterIndex)
@@ -37,14 +39,16 @@ public static class ValueParserExtensions
                medianSubComponentIndex;
     }
 
-    public static bool HasSourcePropertyName<TKey>(this ParseableAddressComponent currentSourceComponent,
+    public static bool HasSourcePropertyName<TKey>(this ParseableAddressComponent? currentSourceComponent,
         Expression<Func<ISanitizableAddress, TKey>> sourcePropertyExpression)
     {
+        if (currentSourceComponent == null) return false;
         return currentSourceComponent.PropertyName.Equals(sourcePropertyExpression.GetMemberName());
     }
 
-    public static bool HasIntegerMatch(this ParseableAddressComponent currentSourceComponent, int numberOfDigits)
+    public static bool HasIntegerMatch(this ParseableAddressComponent? currentSourceComponent, int numberOfDigits)
     {
+        if (currentSourceComponent == null) return false;
         return TryParseInteger(currentSourceComponent, numberOfDigits, out var _);
     }
 
@@ -100,8 +104,9 @@ public static class ValueParserExtensions
 
 
     public static bool IsStreetSuffix(
-        this ParseableAddressComponent currentSourceComponent)
+        this ParseableAddressComponent? currentSourceComponent)
     {
+        if (currentSourceComponent == null) return false;
         return TryParseStreetSuffix(currentSourceComponent, out var _);
     }
 
@@ -122,9 +127,12 @@ public static class ValueParserExtensions
     }
 
 
-    public static bool IsValueMarker(this ParseableAddressComponent currentSourceComponent,
+    public static bool IsValueMarker(this ParseableAddressComponent? currentSourceComponent,
         List<string> valueMarkers)
     {
+        if (currentSourceComponent == null)
+            return false;
+
         foreach (var marker in valueMarkers)
         {
             if (currentSourceComponent.Value.Equals(marker)) return true;
@@ -132,6 +140,7 @@ public static class ValueParserExtensions
 
         return false;
     }
+    [Obsolete($"{nameof(IsNextComponentValueMarker)} is obsolete and will be removed in a future release. Use 'component.NextComponent.IsValueMarker()' instead.")]
     public static bool IsNextComponentValueMarker(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
     {
         var enumerator = allSourceComponents.GetBidirectionalEnumerator();
@@ -150,6 +159,7 @@ public static class ValueParserExtensions
         return false;
     }
 
+    [Obsolete($"{nameof(IsPreviousComponentValueMarker)} is obsolete and will be removed in a future release. Use 'component.PreviousComponent.IsValueMarker()' instead.")]
     public static bool IsPreviousComponentValueMarker(this ParseableAddressComponent currentSourceComponent,
         IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
     {
@@ -169,11 +179,11 @@ public static class ValueParserExtensions
         return false;
     }
 
-    public static bool IsStreetDirection(this ParseableAddressComponent currentSourceComponent) => 
-        DirectionExtensions.TryParseStreetDirection(currentSourceComponent.Value, out Direction _);
+    public static bool IsStreetDirection(this ParseableAddressComponent? currentSourceComponent) => 
+        DirectionExtensions.TryParseStreetDirection(currentSourceComponent?.Value, out Direction _);
 
-    public static Direction? ParseDirection(this ParseableAddressComponent currentSourceComponent) =>
-        DirectionExtensions.TryParseStreetDirection(currentSourceComponent.Value, out Direction parsedDirection)
+    public static Direction? ParseDirection(this ParseableAddressComponent? currentSourceComponent) =>
+        DirectionExtensions.TryParseStreetDirection(currentSourceComponent?.Value, out Direction parsedDirection)
             ? parsedDirection
             : null;
 
@@ -184,9 +194,11 @@ public static class ValueParserExtensions
     }
 
 
-    public static bool IsMultiPartStreetDirection(this ParseableAddressComponent currentSourceComponent,
+    public static bool IsMultiPartStreetDirection(this ParseableAddressComponent? currentSourceComponent,
         ImmutableList<ParseableAddressComponent> allSourceComponents)
     {
+        if (currentSourceComponent == null) return false;
+
         return currentSourceComponent.HasSequentialValues(x => x.Value, allSourceComponents,
                     Direction.NE.GetFullName().Split(" ").ToList())
                 || currentSourceComponent.HasSequentialValues(x => x.Value, allSourceComponents,
@@ -197,10 +209,12 @@ public static class ValueParserExtensions
                     Direction.NW.GetFullName().Split(" ").ToList());
     }
 
-    public static bool IsMultiComponentEnum<TEnum>(this ParseableAddressComponent currentSourceAddressComponent,
+    public static bool IsMultiComponentEnum<TEnum>(this ParseableAddressComponent? currentSourceAddressComponent,
         ImmutableList<ParseableAddressComponent> allSourceComponents)
         where TEnum : struct, Enum
     {
+        if (currentSourceAddressComponent == null) return false;
+
         foreach (var enumValue in Enum.GetValues<TEnum>())
         {
             var splitDisplayName = enumValue.GetDisplayName().ToUpper().Split(" ");
@@ -221,10 +235,11 @@ public static class ValueParserExtensions
     }
 
     public static bool IsAtSourcePropertyEnd(
-        this ParseableAddressComponent currentSourceComponent,
+        this ParseableAddressComponent? currentSourceComponent,
         ICollection<ParseableAddressComponent> allSourceComponents,
         Expression<Func<ISanitizableAddress, string>> sourcePropertyExpression)
     {
+        if (currentSourceComponent == null) return false;
         var sourcePropertyComponents =
             allSourceComponents.Where(x => x.PropertyName.Equals(sourcePropertyExpression.GetMemberName())).ToList();
         if (sourcePropertyComponents.Count == 0) return false;
@@ -235,11 +250,15 @@ public static class ValueParserExtensions
         return currentSourceComponent.Equals(lastComponent);
     }
 
+    public static bool HasComponentIndex(this ParseableAddressComponent? currentSourceComponent, int index) =>
+        currentSourceComponent?.Index == index;
 
-    public static bool IsValueInSourceProperty<TKey>(this ParseableAddressComponent currentSourceComponent,
+    public static bool IsValueInSourceProperty<TKey>(this ParseableAddressComponent? currentSourceComponent,
         Expression<Func<ISanitizableAddress, TKey>> sourcePropertyExpression,
         IEnumerable<ParseableAddressComponent> allSourceComponents)
     {
+        if (currentSourceComponent == null) return false;
+
         var selectedSourceComponents = allSourceComponents
             .Where(x => x.PropertyName.Equals(sourcePropertyExpression.GetMemberName())).ToList();
 

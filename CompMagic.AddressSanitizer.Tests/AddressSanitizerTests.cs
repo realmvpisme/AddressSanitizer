@@ -8,8 +8,8 @@ namespace CompMagic.AddressSanitizer.Tests;
 [TestClass]
 public sealed class AddressSanitizerTests
 {
-    private Dictionary<int, SanitizableAddress> _testAddresses = new();
-       private AddressSanitizer _addressSanitizer = new();
+    private readonly AddressSanitizer _addressSanitizer = new();
+    private readonly Dictionary<int, SanitizableAddress> _testAddresses = new();
 
     [TestInitialize]
     public void Initialize()
@@ -84,7 +84,7 @@ public sealed class AddressSanitizerTests
             Street = "Greenbrier Street",
             Unit = "2-105",
             City = "Marco Island",
-            State= "FL",
+            State = "FL",
             ZipCode = "34145",
             Country = "us"
         });
@@ -149,7 +149,7 @@ public sealed class AddressSanitizerTests
             City = "siloam springs",
             State = "arkansas",
             ZipCode = "72761",
-            Country= "us"
+            Country = "us"
         });
 
         _testAddresses.Add(14, new SanitizableAddress
@@ -186,6 +186,84 @@ public sealed class AddressSanitizerTests
             ZipCode = "72704",
             Country = "us"
         });
+
+        _testAddresses.Add(17, new SanitizableAddress
+        {
+            HouseNumber = "N10560",
+            Street = "Water St",
+            City = "lomira",
+            State = "Wisconsin",
+            ZipCode = "53048",
+            Country = "us"
+        });
+
+        _testAddresses.Add(18, new SanitizableAddress
+        {
+            Street = "N10560 Water St",
+            City = "lomira",
+            State = "Wisconsin",
+            ZipCode = "53048",
+            Country = "us"
+        });
+
+        _testAddresses.Add(19, new SanitizableAddress
+        {
+            HouseNumber = "W266N2150",
+            Street = "Cattail Court",
+            City = "Pewaukee",
+            State = "wi",
+            ZipCode = "53072",
+            Country = "US"
+        });
+
+        _testAddresses.Add(20, new SanitizableAddress
+        {
+            Street = "W266N2150 Cattail Court",
+            City = "Pewaukee",
+            State = "wi",
+            ZipCode = "53072",
+            Country = "US"
+        });
+
+        _testAddresses.Add(21, new SanitizableAddress
+        {
+            HouseNumber = "W6986",
+            Street = "county road f",
+            City = "mitchell",
+            State = "Wi",
+            ZipCode = "53011",
+            Country = "us"
+        });
+
+        _testAddresses.Add(22, new SanitizableAddress
+        {
+            HouseNumber = "1830",
+            Street = "E Avenue",
+            City = "manteca",
+            State = "CA",
+            ZipCode = "95336",
+            Country = "us"
+        });
+
+        _testAddresses.Add(23, new SanitizableAddress
+        {
+            HouseNumber = "436",
+            Street = "N road",
+            City = "Los Banos",
+            State = "CA",
+            ZipCode = "93635",
+            Country = "us"
+        });
+
+        _testAddresses.Add(24, new SanitizableAddress
+        {
+            HouseNumber = "6624",
+            Street = "South Drive",
+            City = "Louisville",
+            State = "ky",
+            ZipCode = "40272",
+            Country = "us"
+        });
     }
 
     #region Sanitize Success Tests
@@ -193,32 +271,39 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddresses_Success_1()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(1)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(1)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "2594 B",
             Street = "OLD BERGMAN",
             StreetSuffix = "ROAD",
             City = "HARRISON",
-            StateCode =  State.AR,
+            StateCode = State.AR,
             ZipCode = 72601,
             CountryCode = Country.US,
             Formatted = "2594 B OLD BERGMAN ROAD, HARRISON, ARKANSAS 72601, UNITED STATES OF AMERICA"
         };
-        
+
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("2594+B+OLD+BERGMAN+ROAD+HARRISON+ARKANSAS+72601+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-        Assert.AreEqual(new List<string>{"2594", "B", "OLD", "BERGMAN", "ROAD", "HARRISON", "ARKANSAS", "72601", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
-
+        Assert.AreEqual("2594+B+OLD+BERGMAN+ROAD+HARRISON+ARKANSAS+72601+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual(
+            new List<string>
+            {
+                "2594", "B", "OLD", "BERGMAN", "ROAD", "HARRISON", "ARKANSAS", "72601", "UNITED", "STATES", "OF",
+                "AMERICA"
+            }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
     public void SanitizeAddresses_Success_2()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(2)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(2)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "2359",
@@ -230,21 +315,28 @@ public sealed class AddressSanitizerTests
             StateCode = State.IL,
             ZipCode = 60435,
             CountryCode = Country.US,
-            Formatted = "2359 WHITE BIRCH LANE, FLOOR 3, LAUNDRY, JOLIET, ILLINOIS 60435, UNITED STATES OF AMERICA",
+            Formatted = "2359 WHITE BIRCH LANE, FLOOR 3, LAUNDRY, JOLIET, ILLINOIS 60435, UNITED STATES OF AMERICA"
         };
-        
+
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual(sanitizedAddress.ToApiQueryString(), "2359+WHITE+BIRCH+LANE+FLOOR+3+LAUNDRY+JOLIET+ILLINOIS+60435+UNITED+STATES+OF+AMERICA");
-        Assert.AreEqual(new List<string>{"2359", "WHITE", "BIRCH", "LANE", "FLOOR", "3", "LAUNDRY", "JOLIET", "ILLINOIS", "60435", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual(sanitizedAddress.ToApiQueryString(),
+            "2359+WHITE+BIRCH+LANE+FLOOR+3+LAUNDRY+JOLIET+ILLINOIS+60435+UNITED+STATES+OF+AMERICA");
+        Assert.AreEqual(
+            new List<string>
+            {
+                "2359", "WHITE", "BIRCH", "LANE", "FLOOR", "3", "LAUNDRY", "JOLIET", "ILLINOIS", "60435", "UNITED",
+                "STATES", "OF", "AMERICA"
+            }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
     public void SanitizeAddresses_Success_3()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(3)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(3)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "451",
@@ -257,49 +349,66 @@ public sealed class AddressSanitizerTests
             StateCode = State.MT,
             ZipCode = 59873,
             CountryCode = Country.US,
-            Formatted = "451 MT SILCOX DRIVE, BUILDING 2, FLOOR 1, APT A, THOMPSON FALLS, MONTANA 59873, UNITED STATES OF AMERICA"
+            Formatted =
+                "451 MT SILCOX DRIVE, BUILDING 2, FLOOR 1, APT A, THOMPSON FALLS, MONTANA 59873, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("451+MT+SILCOX+DRIVE+BUILDING+2+FLOOR+1+APT+A+THOMPSON+FALLS+MONTANA+59873+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-        Assert.AreEqual(new List<string> { "451", "MT", "SILCOX", "DRIVE", "BUILDING", "2", "FLOOR", "1", "APT", "A", "THOMPSON", "FALLS", "MONTANA", "59873", "UNITED", "STATES", "OF", "AMERICA" }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual(
+            "451+MT+SILCOX+DRIVE+BUILDING+2+FLOOR+1+APT+A+THOMPSON+FALLS+MONTANA+59873+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual(
+            new List<string>
+            {
+                "451", "MT", "SILCOX", "DRIVE", "BUILDING", "2", "FLOOR", "1", "APT", "A", "THOMPSON", "FALLS",
+                "MONTANA", "59873", "UNITED", "STATES", "OF", "AMERICA"
+            }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
     public void SanitizeAddresses_Success_4()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(4)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(4)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "200",
             Street = "SAINT PAUL",
             StreetSuffix = "PLACE",
             Floor = 21,
-            Unit =  "SUITE 2222",
+            Unit = "SUITE 2222",
             City = "BALTIMORE",
             StateCode = State.MD,
             ZipCode = 21202,
             CountryCode = Country.US,
-            Formatted = "200 SAINT PAUL PLACE, FLOOR 21, SUITE 2222, BALTIMORE, MARYLAND 21202, UNITED STATES OF AMERICA"
+            Formatted =
+                "200 SAINT PAUL PLACE, FLOOR 21, SUITE 2222, BALTIMORE, MARYLAND 21202, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("200+SAINT+PAUL+PLACE+FLOOR+21+SUITE+2222+BALTIMORE+MARYLAND+21202+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("200+SAINT+PAUL+PLACE+FLOOR+21+SUITE+2222+BALTIMORE+MARYLAND+21202+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
 
-        Assert.AreEqual(new List<string> {"200", "SAINT", "PAUL", "PLACE", "FLOOR", "21", "SUITE", "2222", "BALTIMORE", "MARYLAND", "21202", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual(
+            new List<string>
+            {
+                "200", "SAINT", "PAUL", "PLACE", "FLOOR", "21", "SUITE", "2222", "BALTIMORE", "MARYLAND", "21202",
+                "UNITED", "STATES", "OF", "AMERICA"
+            }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
     public void SanitizeAddress_Success_5()
     {
         var testAddress = _testAddresses.GetValueOrDefault(5);
-        var results = _addressSanitizer.TrySanitize(testAddress!.Street, testAddress.City, testAddress.State, testAddress.ZipCode, testAddress.Country, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(testAddress!.Street, testAddress.City, testAddress.State,
+            testAddress.ZipCode, testAddress.Country, out SanitizedAddress? sanitizedAddress);
 
         var expectedAddress = new SanitizedAddress
         {
@@ -316,14 +425,19 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("BOX+39+HC+33+COMPTON+ARKANSAS+72624+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-        Assert.AreEqual(new List<string> {"BOX", "39", "HC", "33", "COMPTON", "ARKANSAS", "72624", "UNITED", "STATES", "OF", "AMERICA"}.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
+        Assert.AreEqual("BOX+39+HC+33+COMPTON+ARKANSAS+72624+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual(
+            new List<string>
+                    { "BOX", "39", "HC", "33", "COMPTON", "ARKANSAS", "72624", "UNITED", "STATES", "OF", "AMERICA" }
+                .ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
 
     [TestMethod]
     public void SanitizeAddress_Success_6()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(6)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(6)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "13925",
@@ -336,21 +450,21 @@ public sealed class AddressSanitizerTests
             ZipCode = 60406,
             CountryCode = Country.US,
             Formatted = "13925 SOUTH SCHOOL STREET, FLOOR 1, RIVERDALE, ILLINOIS 60406, UNITED STATES OF AMERICA"
-
         };
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("13925+SOUTH+SCHOOL+STREET+FLOOR+1+RIVERDALE+ILLINOIS+60406+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-
+        Assert.AreEqual("13925+SOUTH+SCHOOL+STREET+FLOOR+1+RIVERDALE+ILLINOIS+60406+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
     }
 
     [TestMethod]
     public void SanitizeAddress_Success_6_StringifiedStreetAddress()
     {
-        var results = _addressSanitizer.TrySanitize("13925 South School STreet", "Riverdale", "Illinois", "60406", "us", out SanitizedAddress? sanitizedAddress);
-        
+        var results = _addressSanitizer.TrySanitize("13925 South School STreet", "Riverdale", "Illinois", "60406", "us",
+            out SanitizedAddress? sanitizedAddress);
+
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "13925",
@@ -373,7 +487,8 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Success_7()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(7)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(7)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "56",
@@ -391,13 +506,15 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("56+GREENBRIER+STREET+2-105+MARCO+ISLAND+FLORIDA+34145+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("56+GREENBRIER+STREET+2-105+MARCO+ISLAND+FLORIDA+34145+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
     }
 
     [TestMethod]
     public void SanitizeAddress_Success_8()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(8)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(8)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "835",
@@ -415,14 +532,16 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("835+SOUTH+ORANGE+STREET+MONTURA+RANCHES+FLORIDA+33440+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("835+SOUTH+ORANGE+STREET+MONTURA+RANCHES+FLORIDA+33440+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
     }
 
 
     [TestMethod]
     public void SanitizeAddress_Success_10()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(10)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(10)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "17",
@@ -442,13 +561,15 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("17+A+AVENUE+SOUTH+FLOOR+2+APT+B+HARLOWTON+MONTANA+59036+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("17+A+AVENUE+SOUTH+FLOOR+2+APT+B+HARLOWTON+MONTANA+59036+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
     }
 
     [TestMethod]
     public void SanitizeAddress_Success_11()
     {
-        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(11)!, out SanitizedAddress? sanitizedAddress);
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(11)!,
+            out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "312 1/2",
@@ -466,168 +587,388 @@ public sealed class AddressSanitizerTests
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("312+1/2+EAST+HALIBURTON+AVENUE+DE+WITT+ARKANSAS+72042+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
+        Assert.AreEqual("312+1/2+EAST+HALIBURTON+AVENUE+DE+WITT+ARKANSAS+72042+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
     }
 
 
-[TestMethod]
-public void SanitizeAddress_Success_12()
-{
-    var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(12)!, out SanitizedAddress? sanitizedAddress);
-    var expectedAddress = new SanitizedAddress
+    [TestMethod]
+    public void SanitizeAddress_Success_12()
     {
-        HouseNumber = "1023",
-        StreetDirectionPrefix = Direction.SE,
-        Street = "11TH",
-        StreetSuffix = "STREET",
-        City = "CAPE CORAL",
-        StateCode = State.FL,
-        ZipCode = 33990,
-        CountryCode = Country.US,
-        Formatted = "1023 SOUTH EAST 11TH STREET, CAPE CORAL, FLORIDA 33990, UNITED STATES OF AMERICA"
-    };
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(12)!,
+            out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "1023",
+            StreetDirectionPrefix = Direction.SE,
+            Street = "11TH",
+            StreetSuffix = "STREET",
+            City = "CAPE CORAL",
+            StateCode = State.FL,
+            ZipCode = 33990,
+            CountryCode = Country.US,
+            Formatted = "1023 SOUTH EAST 11TH STREET, CAPE CORAL, FLORIDA 33990, UNITED STATES OF AMERICA"
+        };
 
-    Assert.IsTrue(results.Success);
-    Assert.IsNull(results.ErrorMessage);
-    Assert.IsNotNull(sanitizedAddress);
-    Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("1023+SOUTH+EAST+11TH+STREET+CAPE+CORAL+FLORIDA+33990+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-}
-
-[TestMethod]
-public void SanitizeAddress_Success_13()
-{
-    var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(13)!, out SanitizedAddress? sanitizedAddress);
-    var expectedAddress = new SanitizedAddress
-    {
-        HouseNumber = "116 1/2",
-        StreetDirectionPrefix = Direction.S,
-        Street = "BROADWAY",
-        StreetSuffix = "STREET",
-        City = "SILOAM SPRINGS",
-        StateCode = State.AR,
-        ZipCode = 72761,
-        CountryCode = Country.US,
-        Formatted = "116 1/2 SOUTH BROADWAY STREET, SILOAM SPRINGS, ARKANSAS 72761, UNITED STATES OF AMERICA"
-    };
-
-    Assert.IsTrue(results.Success);
-    Assert.IsNull(results.ErrorMessage);
-    Assert.IsNotNull(sanitizedAddress);
-    Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("116+1/2+SOUTH+BROADWAY+STREET+SILOAM+SPRINGS+ARKANSAS+72761+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-}
-
-[TestMethod]
-public void SanitizeAddress_Success_14()
-{
-    var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(14)!, out SanitizedAddress? sanitizedAddress);
-    var expectedAddress = new SanitizedAddress
-    {
-        HouseNumber = "7",
-        Street = "D AND J",
-        StreetSuffix = "ROAD",
-        Building = "B",
-        City = "STUTTGART",
-        StateCode = State.AR,
-        ZipCode = 72160,
-        CountryCode = Country.US,
-        Formatted = "7 D AND J ROAD, BUILDING B, STUTTGART, ARKANSAS 72160, UNITED STATES OF AMERICA"
-    };
-
-    Assert.IsTrue(results.Success);
-    Assert.IsNull(results.ErrorMessage);
-    Assert.IsNotNull(sanitizedAddress);
-    Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("7+D+AND+J+ROAD+BUILDING+B+STUTTGART+ARKANSAS+72160+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-}
-
-[TestMethod]
-public void SanitizeAddress_Success_15()
-{
-    var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(15)!, out SanitizedAddress? sanitizedAddress);
-    var expectedAddress = new SanitizedAddress
-    {
-        HouseNumber = "39",
-        Street = "QUANTOCK HILLS",
-        StreetSuffix = "DRIVE",
-        City = "BELLA VISTA",
-        StateCode = State.AR,
-        ZipCode = 72715,
-        CountryCode = Country.US,
-        Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
-    };
-
-    Assert.IsTrue(results.Success);
-    Assert.IsNull(results.ErrorMessage);
-    Assert.IsNotNull(sanitizedAddress);
-    Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-}
-
-[TestMethod]
-public void SanitizeAddress_Success_15_DerivedReturnType()
-{
-    var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(15)!, out ValidatedAddress? sanitizedAddress);
-    var expectedAddress = new ValidatedAddress
-    {
-        HouseNumber = "39",
-        Street = "QUANTOCK HILLS",
-        StreetSuffix = "DRIVE",
-        City = "BELLA VISTA",
-        StateCode = State.AR,
-        ZipCode = 72715,
-        CountryCode = Country.US,
-        Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
-    };
-
-    Assert.IsTrue(results.Success);
-    Assert.IsNull(results.ErrorMessage);
-    Assert.IsNotNull(sanitizedAddress);
-    Assert.AreEqual(expectedAddress, sanitizedAddress);
-    Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA", sanitizedAddress.ToApiQueryString());
-}
-
-[TestMethod]
-public void SanitizeAddress_Success_16()
-{
-    var results =
-        _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(16)!, out ValidatedAddress? sanitizedAddress);
-    var expectedAddress = new ValidatedAddress
-    {
-        HouseNumber = "2961",
-        Street = "BLUEGRASS",
-        StreetDirectionPrefix = Direction.N,
-        StreetSuffix = "PLACE",
-        City = "FAYETTEVILLE",
-        State = "ARKANSAS",
-        StateCode = State.AR,
-        ZipCode = 72704,
-        Country = "UNITED STATES OF AMERICA",
-        CountryCode = Country.US,
-        Formatted = "2961 NORTH BLUEGRASS PLACE, FAYETTEVILLE, ARKANSAS 72704, UNITED STATES OF AMERICA"
-    };
-
-    Assert.IsTrue(results.Success);
-    Assert.IsNull(results.ErrorMessage);
-    Assert.IsNotNull(sanitizedAddress);
-    Assert.AreEqual(expectedAddress, sanitizedAddress);
-}
-
-[TestMethod]
-public void SanitizedAddress_Parallel_Success()
-{
-    Parallel.ForEach(_testAddresses, new ParallelOptions { MaxDegreeOfParallelism = 5 }, testAddress =>
-    {
-        var results = _addressSanitizer.TrySanitize(testAddress.Value, out SanitizedAddress? sanitizedAddress);
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
-    });
-}
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+        Assert.AreEqual("1023+SOUTH+EAST+11TH+STREET+CAPE+CORAL+FLORIDA+33990+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Success_13()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(13)!,
+            out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "116 1/2",
+            StreetDirectionPrefix = Direction.S,
+            Street = "BROADWAY",
+            StreetSuffix = "STREET",
+            City = "SILOAM SPRINGS",
+            StateCode = State.AR,
+            ZipCode = 72761,
+            CountryCode = Country.US,
+            Formatted = "116 1/2 SOUTH BROADWAY STREET, SILOAM SPRINGS, ARKANSAS 72761, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+        Assert.AreEqual("116+1/2+SOUTH+BROADWAY+STREET+SILOAM+SPRINGS+ARKANSAS+72761+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Success_14()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(14)!,
+            out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "7",
+            Street = "D AND J",
+            StreetSuffix = "ROAD",
+            Building = "B",
+            City = "STUTTGART",
+            StateCode = State.AR,
+            ZipCode = 72160,
+            CountryCode = Country.US,
+            Formatted = "7 D AND J ROAD, BUILDING B, STUTTGART, ARKANSAS 72160, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+        Assert.AreEqual("7+D+AND+J+ROAD+BUILDING+B+STUTTGART+ARKANSAS+72160+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Success_15()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(15)!,
+            out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "39",
+            Street = "QUANTOCK HILLS",
+            StreetSuffix = "DRIVE",
+            City = "BELLA VISTA",
+            StateCode = State.AR,
+            ZipCode = 72715,
+            CountryCode = Country.US,
+            Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+        Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Success_15_DerivedReturnType()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(15)!,
+            out ValidatedAddress? sanitizedAddress);
+        var expectedAddress = new ValidatedAddress
+        {
+            HouseNumber = "39",
+            Street = "QUANTOCK HILLS",
+            StreetSuffix = "DRIVE",
+            City = "BELLA VISTA",
+            StateCode = State.AR,
+            ZipCode = 72715,
+            CountryCode = Country.US,
+            Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+        Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA",
+            sanitizedAddress.ToApiQueryString());
+    }
+
+    [TestMethod]
+    public void SanitizeAddress_Success_16()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(16)!,
+                out ValidatedAddress? sanitizedAddress);
+        var expectedAddress = new ValidatedAddress
+        {
+            HouseNumber = "2961",
+            Street = "BLUEGRASS",
+            StreetDirectionPrefix = Direction.N,
+            StreetSuffix = "PLACE",
+            City = "FAYETTEVILLE",
+            State = "ARKANSAS",
+            StateCode = State.AR,
+            ZipCode = 72704,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "2961 NORTH BLUEGRASS PLACE, FAYETTEVILLE, ARKANSAS 72704, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Parallel_Success()
+    {
+        Parallel.ForEach(_testAddresses, new ParallelOptions { MaxDegreeOfParallelism = 10 }, testAddress =>
+        {
+            var results = _addressSanitizer.TrySanitize(testAddress.Value, out SanitizedAddress? sanitizedAddress);
+            Assert.IsTrue(results.Success);
+            Assert.IsNull(results.ErrorMessage);
+            Assert.IsNotNull(sanitizedAddress);
+        });
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_17()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(17)!,
+                out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "N10560",
+            Street = "WATER",
+            StreetSuffix = "STREET",
+            City = "LOMIRA",
+            State = "WISCONSIN",
+            StateCode = State.WI,
+            ZipCode = 53048,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "N10560 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_18()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(18)!,
+                out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "N10560",
+            Street = "WATER",
+            StreetSuffix = "STREET",
+            City = "LOMIRA",
+            State = "WISCONSIN",
+            StateCode = State.WI,
+            ZipCode = 53048,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "N10560 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_19()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(19)!,
+                out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "W266N2150",
+            Street = "CATTAIL",
+            StreetSuffix = "COURT",
+            City = "PEWAUKEE",
+            State = "WISCONSIN",
+            StateCode = State.WI,
+            ZipCode = 53072,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "W266N2150 CATTAIL COURT, PEWAUKEE, WISCONSIN 53072, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_20()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(20)!,
+                out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "W266N2150",
+            Street = "CATTAIL",
+            StreetSuffix = "COURT",
+            City = "PEWAUKEE",
+            State = "WISCONSIN",
+            StateCode = State.WI,
+            ZipCode = 53072,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "W266N2150 CATTAIL COURT, PEWAUKEE, WISCONSIN 53072, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_21()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(21)!,
+                out SanitizedAddress? sanitizedAddress);
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "W6986",
+            Street = "COUNTY ROAD F",
+            City = "MITCHELL",
+            State = "WISCONSIN",
+            StateCode = State.WI,
+            ZipCode = 53011,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "W6986 COUNTY ROAD F, MITCHELL, WISCONSIN 53011, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_22()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(22)!,
+                out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "1830",
+            Street = "E",
+            StreetSuffix = "AVENUE",
+            City = "MANTECA",
+            State = "CALIFORNIA",
+            StateCode = State.CA,
+            ZipCode = 95336,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "1830 E AVENUE, MANTECA, CALIFORNIA 95336, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_23()
+    {
+        var results =
+            _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(23)!,
+                out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "436",
+            Street = "N",
+            StreetSuffix = "ROAD",
+            City = "LOS BANOS",
+            State = "CALIFORNIA",
+            StateCode = State.CA,
+            ZipCode = 93635,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "436 N ROAD, LOS BANOS, CALIFORNIA 93635, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_24()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(24)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "6624",
+            Street = "SOUTH",
+            StreetSuffix = "DRIVE",
+            City = "LOUISVILLE",
+            State = "KENTUCKY",
+            StateCode = State.KY,
+            ZipCode = 40272,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "6624 SOUTH DRIVE, LOUISVILLE, KENTUCKY 40272, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
 
     #endregion
-
 
     #region Sanitize Failure Tests
 
@@ -660,7 +1001,6 @@ public void SanitizedAddress_Parallel_Success()
         Assert.IsNotNull(results.ErrorMessage);
         Assert.IsNull(sanitizedAddress);
     }
-
 
 
     [TestMethod]
@@ -728,7 +1068,6 @@ public void SanitizedAddress_Parallel_Success()
     [TestMethod]
     public void SanitizeAddress_Failed_NullZipcode()
     {
-
         var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", null, "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
@@ -749,7 +1088,7 @@ public void SanitizedAddress_Parallel_Success()
     [TestMethod]
     public void SanitizedAddress_Failed_WhiteSpaceZipCode()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin",  "  ", "US",
+        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "  ", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -797,5 +1136,4 @@ public void SanitizedAddress_Parallel_Success()
     }
 
     #endregion
-
 }
