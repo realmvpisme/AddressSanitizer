@@ -5,6 +5,7 @@ using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -258,7 +259,19 @@ internal class AddressComponentParser
     {
         if (string.IsNullOrEmpty(value)) return;
         var components = createSplitComponents(value);
-        foreach (var component in components) SourceComponents = SourceComponents.Add(new ParseableAddressComponent(component, sourcePropertyExpression.GetMemberName()));
+        foreach (var component in components)
+        {
+            var previousComponent = components.FirstOrDefault(x => x.Index.Equals(component.Index - 1));
+            var nextComponent = components.FirstOrDefault(x => x.Index.Equals(component.Index + 1));
+            ParseableAddressComponent? previousParseableComponent = previousComponent != null
+                ? new ParseableAddressComponent(previousComponent, sourcePropertyExpression.GetMemberName())
+                : null;
+
+            ParseableAddressComponent? nextParseableComponent = nextComponent != null
+                ? new ParseableAddressComponent(nextComponent, sourcePropertyExpression.GetMemberName())
+                : null;
+            SourceComponents = SourceComponents.Add(new ParseableAddressComponent(component, sourcePropertyExpression.GetMemberName(), previousParseableComponent, nextParseableComponent));
+        }
     }
 
     private List<AddressComponent<string>> createSplitComponents(string inputValue)

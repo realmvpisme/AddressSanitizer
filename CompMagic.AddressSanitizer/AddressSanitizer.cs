@@ -10,7 +10,7 @@ namespace CompMagic.AddressSanitizer;
 public class AddressSanitizer
 {
     public AddressSanitizerOptions<ISanitizedAddress> Options { get; }
-    public ISanitizableAddress? OriginalSource { get; private set; }
+    //public ISanitizableAddress? OriginalSource { get; private set; }
 
     public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null)
     {
@@ -20,7 +20,7 @@ public class AddressSanitizer
         where TSanitizableAddress : class, ISanitizableAddress
         where TSanitizedAddress : class, ISanitizedAddress, new()
     {
-        OriginalSource = sanitizableAddress;
+        //OriginalSource = sanitizableAddress;
         try
         {
             var componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
@@ -33,13 +33,13 @@ public class AddressSanitizer
         {
             sanitizedAddress = null;
             return new SanitizerResult(false,
-                $"Failed to parse address {originalSourceToString()}. The following error occured: {e.Message}", null);
+                $"Failed to parse address {originalSourceToString(sanitizableAddress)}. The following error occured: {e.Message}", null);
         }
         catch (Exception e)
         {
             sanitizedAddress = null;
             return new SanitizerResult(false,
-                $"Failed to parse address {originalSourceToString()}. An unhandled exception occured: {e.Message}", null);
+                $"Failed to parse address {originalSourceToString(sanitizableAddress)}. An unhandled exception occured: {e.Message}", null);
         }
     }
 
@@ -62,7 +62,7 @@ public class AddressSanitizer
         return TrySanitize(sanitizableAddress, out sanitizedAddress);
     }
 
-    private string originalSourceToString()
+    private string originalSourceToString(ISanitizableAddress OriginalSource)
     {
         var stringBuilder = new StringBuilder();
         if (!string.IsNullOrEmpty(OriginalSource?.HouseNumber)) stringBuilder.Append(OriginalSource.HouseNumber);

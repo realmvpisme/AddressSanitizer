@@ -49,26 +49,6 @@ internal class AddressComponentEvaluator
             $"Source component evaluation failed for non-nullable target property {targetPropertyName}. All match scenarios failed.");
     }
 
-    public TargetMatchResult filterTargetedComponentsBySequentialMatch(TargetMatchResult sourceTargetMatchResult)
-    {
-        if (sourceTargetMatchResult.MatchingSourceComponents.Count == 0)
-        {
-            return sourceTargetMatchResult;
-        }
-
-        var orderedTargetedComponents =
-            TargetedSourceComponents.OrderBy(x => x.SubComponents.Select(p => p.CharacterIndex).Min()).ToList();
-
-        var targetedSequentialValuesMatch = orderedTargetedComponents.Where(x => x.HasSequentialValues(y => y.Value,
-            orderedTargetedComponents, sourceTargetMatchResult.MatchingSourceComponents.Select(p => p.Value)));
-
-        var filteredComponents =
-            sourceTargetMatchResult.MatchingSourceComponents.Where(x => !targetedSequentialValuesMatch.Contains(x));
-
-        return new TargetMatchResult(filteredComponents.ToImmutableList(),
-            sourceTargetMatchResult.MatchingScenarioNumber, sourceTargetMatchResult.MatchingScenarioExpression);
-    }
-
     private TargetMatchResult evaluateSourceComponents(ITargetMatchScenario targetMatchScenario,
         ImmutableList<ParseableAddressComponent> sourceComponents)
     {

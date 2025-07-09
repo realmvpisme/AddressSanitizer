@@ -113,7 +113,8 @@ public class AddressSanitizerOptions<TSanitizedAddress>
                                                           && c.HasSourcePropertyName(p => p.StreetDirectionPrefix))
             .SetValueParser((c, a) => a.ParseDirection())
             .AddSourceMatchScenario<Direction?>((c, a) => c.IsMultiPartStreetDirection(a)
-                                                          && c.HasSourcePropertyName(p => p.Street))
+                                                          && c.HasSourcePropertyName(p => p.Street) 
+                                                          && !c.NextComponent.IsStreetSuffix())
             .SetValueParser((c, a) => a.ParseDirection())
             .AddSourceMatchScenario<Direction?>(c =>
                 c.IsStreetDirection()
@@ -121,7 +122,8 @@ public class AddressSanitizerOptions<TSanitizedAddress>
             .SetValueParser(x => x.ParseDirection())
             .AddSourceMatchScenario<Direction?>(c =>
                 c.IsStreetDirection()
-                && c.HasSourcePropertyName(p => p.Street))
+                && c.HasSourcePropertyName(p => p.Street)
+                && !c.NextComponent.IsStreetSuffix())
             .SetValueParser(x => x.ParseDirection())
             .Build();
 
@@ -131,14 +133,16 @@ public class AddressSanitizerOptions<TSanitizedAddress>
                                                      && c.IsStreetDirection())
             .SetValueParser(c => c.ParseDirection())
             .AddSourceMatchScenario<Direction?>(c => c.HasSourcePropertyName(p => p.Street)
-                                                     && c.IsStreetDirection())
+                                                     && c.IsStreetDirection()
+                                                     && !c.NextComponent.IsStreetSuffix())
             .SetValueParser(x => x.ParseDirection())
             .AddSourceMatchScenario<Direction?>((c, a) =>
                 c.HasSourcePropertyName(p => p.StreetDirectionSuffix)
                 && c.IsMultiPartStreetDirection(a))
             .SetValueParser((c, a) => a.ParseDirection())
             .AddSourceMatchScenario<Direction?>((c, a) => c.HasSourcePropertyName(p => p.Street)
-                                                          && c.IsMultiPartStreetDirection(a))
+                                                          && c.IsMultiPartStreetDirection(a)
+                                                          && !c.NextComponent.IsStreetSuffix())
             .SetValueParser((c, a) => a.ParseDirection())
             .Build();
 
@@ -147,41 +151,60 @@ public class AddressSanitizerOptions<TSanitizedAddress>
                 c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]+$"), new("^\\d+\\/\\d+$") })
                 && c.HasSourcePropertyName(p => p.HouseNumber))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
-            
+
             .AddSourceMatchScenario<string>((c, a) =>
                 c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]+$"), new("^\\d+\\/\\d+$") })
                 && c.HasSourcePropertyName(p => p.Street))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
-            
+
             .AddSourceMatchScenario<string>((c, a) =>
                 c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]+$"), new("^[A-Z]{1}$") })
                 && c.HasSourcePropertyName(p => p.HouseNumber))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
-            
+
             .AddSourceMatchScenario<string>((c, a) =>
                 c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]+$"), new("^[A-Z]{1}$") })
                 && c.HasSourcePropertyName(p => p.Street))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
-            
+
             .AddSourceMatchScenario<string>(c => c.HasRegexMatch(new Regex("^[0-9]+$"))
                                                  && c.HasSourcePropertyName(p => p.HouseNumber))
             .SetValueParser(x => x.Value.ToString())
-            
+
             .AddSourceMatchScenario<string>((c, a) => c.HasRegexMatch(new Regex("^[0-9]+$"))
                                                       && c.HasSourcePropertyName(p => p.Street)
                                                       && a.First(x => x.HasSourcePropertyName(p => p.Street)).Equals(c))
             .SetValueParser((c, a) => c.Value.ToString())
-            
+
             .AddSourceMatchScenario<string>((c, a) =>
                 c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[0-9]$"), new("&") })
                 && c.HasSourcePropertyName(p => p.HouseNumber))
             .SetValueParser((c, a) => a.First().Value)
 
             //ToDo: This is to accomodate certain rural addresses in Arkansas. There are certainly other scenarios in which this could occur. Need to refactor this to be configurable via AddressSanitizerOptions.
-            .AddSourceMatchScenario<string>((c, a) => 
+            .AddSourceMatchScenario<string>((c, a) =>
                 (c.HasSourcePropertyName(p => p.HouseNumber) || c.HasSourcePropertyName(p => p.Street))
-                                                      && c.HasSequentialRegexMatches(p => p.Value, a, new List<Regex>{new ("^BOX$"), new ("^[0-9]+$")}))
+                                                      && c.HasSequentialRegexMatches(p => p.Value, a, new List<Regex> { new("^BOX$"), new("^[0-9]+$") }))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
+
+            .AddSourceMatchScenario<string>((c, a) => c.HasRegexMatch(new Regex("^[A-Za-z]{1}[0-9]+$"))
+                                                      && c.HasSourcePropertyName(p => p.HouseNumber))
+            .SetValueParser((c, a) => c.Value.ToString())
+
+            .AddSourceMatchScenario<string>((c, a) => c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex> { new("^[A-Za-z]{1}[0-9]+$"), new("[A-Za-z]{1}") })
+                                                      && c.HasSourcePropertyName(p => p.Street)
+                                                      && c.HasComponentIndex(0))
+            .SetValueParser((c, a) => c.Value)
+
+            //Example House Number: "W266N2150". There are lots of rural addresses in Wisconsin with this house number format.
+            .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.HouseNumber)
+            && c.HasRegexMatch(new Regex("^[A-Za-z]+\\d+[A-Za-z]+\\d+$")))
+            .SetValueParser((c, a) => c.Value)
+
+            .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.Street)
+                                                      && c.HasComponentIndex(0)
+                                                      && c.HasSequentialRegexMatches(x => x.Value, a, new List<Regex>{new("^[A-Za-z]+\\d+[A-Za-z]+\\d+$"), new("^[A-Za-z]{1}") }))
+            .SetValueParser((c, a) => c.Value)
             .Build();
 
         ConfigureTarget(x => x.Floor)
@@ -283,8 +306,20 @@ public class AddressSanitizerOptions<TSanitizedAddress>
             .Build();
 
         ConfigureTarget(x => x.Street)
+
             .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.Street))
             .SetValueParser((c, a) => string.Join(" ", a.Select(x => x.Value)))
+
+            .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.Street)
+                                                      && c.HasSequentialRegexMatches(p => p.Value, a, new List<Regex> { new("^[A-Za-z]{1}[0-9]+$"), new("^[A-Z]{1}") })
+                                                      && c.HasComponentIndex(1))
+            .SetValueParser((c, a) => c.Value.ToString())
+
+            .AddSourceMatchScenario<string>((c, a) => c.HasSourcePropertyName(p => p.Street)
+                                                      && c.HasRegexMatch(new("^[A-Za-z]{1}$"))
+                                                      && c.NextComponent.IsStreetSuffix())
+            .SetValueParser((c, a) => c.Value.ToString())
+
             .Build();
     }
 
