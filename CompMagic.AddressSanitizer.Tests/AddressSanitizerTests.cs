@@ -264,6 +264,39 @@ public sealed class AddressSanitizerTests
             ZipCode = "40272",
             Country = "us"
         });
+
+        _testAddresses.Add(25, new SanitizableAddress
+        {
+            HouseNumber = "1761",
+            Street = "1761 Mahogany Circle",
+            City = "Minden",
+            State = "Nevada",
+            ZipCode = "89423",
+            Country = "us"
+        });
+
+        _testAddresses.Add(26, new SanitizableAddress
+        {
+            HouseNumber = "23",
+            Street = "23rd Avenue",
+            StreetDirectionSuffix = "west",
+            City = "Pahrump",
+            State = "Nevada",
+            ZipCode = "12345",
+            Country = "us"
+        });
+
+        _testAddresses.Add(27, new SanitizableAddress
+        {
+            HouseNumber = "23",
+            Street = "23rd Avenue Unit 23",
+            Unit = "UNIT 23",
+            StreetDirectionSuffix = "west",
+            City = "Pahrump",
+            State = "Nevada",
+            ZipCode = "12345",
+            Country = "us"
+        });
     }
 
     #region Sanitize Success Tests
@@ -960,6 +993,88 @@ public sealed class AddressSanitizerTests
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "6624 SOUTH DRIVE, LOUISVILLE, KENTUCKY 40272, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_25()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(25)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "1761",
+            Street = "MAHOGANY",
+            StreetSuffix = "CIRCLE",
+            City = "MINDEN",
+            State = "NEVADA",
+            StateCode = State.NV,
+            ZipCode = 89423,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "1761 MAHOGANY CIRCLE, MINDEN, NEVADA 89423, UNITED STATES OF AMERICA"
+        };
+
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_26()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(26)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "23",
+            Street = "23RD",
+            StreetSuffix = "AVENUE",
+            StreetDirectionSuffix = Direction.W,
+            City = "PAHRUMP",
+            State = "NEVADA",
+            StateCode = State.NV,
+            ZipCode = 12345,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "23 23RD AVENUE WEST, PAHRUMP, NEVADA 12345, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_27()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(27)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "23",
+            Street = "23RD",
+            StreetSuffix = "AVENUE",
+            Unit = "UNIT 23",
+            StreetDirectionSuffix = Direction.W,
+            City = "PAHRUMP",
+            State = "NEVADA",
+            StateCode = State.NV,
+            ZipCode = 12345,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "23 23RD AVENUE WEST, UNIT 23, PAHRUMP, NEVADA 12345, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);

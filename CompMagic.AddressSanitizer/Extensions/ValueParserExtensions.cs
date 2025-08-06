@@ -19,8 +19,17 @@ public static class ValueParserExtensions
     }
 
     public static bool IsEnum<TEnum>(this ParseableAddressComponent currentSourceComponent)
+        where TEnum : struct, Enum =>
+        IsEnum<TEnum>(currentSourceComponent, false);
+  
+
+    public static bool IsEnum<TEnum>(this ParseableAddressComponent currentSourceComponent, bool ignoreNumbers)
         where TEnum : struct, Enum
     {
+        var parseIntSuccess = int.TryParse(currentSourceComponent.Value, out int parsedValue);
+
+        if (parseIntSuccess && ignoreNumbers) return false;
+
         return EnumExtensions.TryParseValueThenDisplayName(currentSourceComponent.Value, true, out TEnum _);
     }
 
@@ -281,7 +290,7 @@ public static class ValueParserExtensions
     public static TEnum ParseMultiComponentEnum<TEnum>(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents)
         where TEnum : struct, Enum
     {
-        return TryParseMultiComponentEnum<TEnum>(allSourceComponents, out TEnum parsedValue)
+        return TryParseMultiComponentEnum(allSourceComponents, out TEnum parsedValue)
             ? parsedValue
             : throw new AddressSanitizerException(
                 $"Failed to parse value of type {typeof(TEnum).Name} from source components.");
