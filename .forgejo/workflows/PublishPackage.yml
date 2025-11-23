@@ -1,0 +1,39 @@
+name: Publish Nuget Package
+
+on:
+  release:
+    types: [published]
+    
+jobs:
+  build:
+    runs-on: docker
+
+    steps:
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: ${{ vars.DOTNET_VERSION }}
+      
+    - name: Install Dependencies
+      run: dotnet restore
+
+    - name: Build
+      run: |
+        dotnet build --configuration Release --no-restore
+
+    - name: Extract Version From Release Tag
+      id: version
+      run: |
+          VERSION="${{ github.event.release.tag_name }}"
+          VERSION="${VERSION#v}"
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+    
+    - name: Pack Nuget Package
+      run: dotnet pack --configuration Release /p:Version=${{ steps.version.outputs.version }} --output ./release
+        
+    - name: Publish Nuget Package
+      working-directory: ./release
+      run: dotnet nuget push *.nupkg --source "${{ vars.NUGET_PACKAGE_SOURCE }}" --api-key "${{ secrets.PACKAGE_PUBLISHER_TOKEN }}" --skip-duplicate
