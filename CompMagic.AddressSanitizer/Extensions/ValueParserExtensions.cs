@@ -1,12 +1,12 @@
 ﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.Exceptions;
-using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Resources.StreetSuffixTranslations;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
+using CompMagic.AddressSanitizer.Models;
 
 namespace CompMagic.AddressSanitizer.Extensions;
 
@@ -17,6 +17,7 @@ public static class ValueParserExtensions
         if (currentSourceComponent == null) return false;
         return matchExpression.IsMatch(currentSourceComponent.Value);
     }
+
 
     public static bool IsEnum<TEnum>(this ParseableAddressComponent currentSourceComponent)
         where TEnum : struct, Enum =>
@@ -31,21 +32,6 @@ public static class ValueParserExtensions
         if (parseIntSuccess && ignoreNumbers) return false;
 
         return EnumExtensions.TryParseValueThenDisplayName(currentSourceComponent.Value, true, out TEnum _);
-    }
-
-
-    public static bool IsFirstSubComponentIndexGreaterThanMedian(
-        this ParseableAddressComponent? currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents)
-    {
-        if (currentSourceComponent == null) return false;
-        var medianSubComponentIndex = allSourceComponents
-            .SelectMany(x => x.SubComponents)
-            .Select(x => x.CharacterIndex)
-            .ToList()
-            .Median();
-
-        return currentSourceComponent.SubComponents.OrderBy(x => x.CharacterIndex).First().CharacterIndex >
-               medianSubComponentIndex;
     }
 
     public static bool HasSourcePropertyName<TKey>(this ParseableAddressComponent? currentSourceComponent,
@@ -145,44 +131,6 @@ public static class ValueParserExtensions
         foreach (var marker in valueMarkers)
         {
             if (currentSourceComponent.Value.Equals(marker)) return true;
-        }
-
-        return false;
-    }
-    [Obsolete($"{nameof(IsNextComponentValueMarker)} is obsolete and will be removed in a future release. Use 'component.NextComponent.IsValueMarker()' instead.")]
-    public static bool IsNextComponentValueMarker(this ParseableAddressComponent currentSourceComponent, IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
-    {
-        var enumerator = allSourceComponents.GetBidirectionalEnumerator();
-
-        _ = enumerator.FindNext(x => x.Value, currentSourceComponent.Value);
-        if (!enumerator.MoveNext())
-        {
-            return false;
-        }
-
-        foreach (var marker in valueMarkers)
-        {
-            if (enumerator.Current.Value.Equals(marker)) return true;
-        }
-
-        return false;
-    }
-
-    [Obsolete($"{nameof(IsPreviousComponentValueMarker)} is obsolete and will be removed in a future release. Use 'component.PreviousComponent.IsValueMarker()' instead.")]
-    public static bool IsPreviousComponentValueMarker(this ParseableAddressComponent currentSourceComponent,
-        IEnumerable<ParseableAddressComponent> allSourceComponents, List<string> valueMarkers)
-    {
-        var enumerator = allSourceComponents.GetBidirectionalEnumerator();
-
-        _ = enumerator.FindNext(x => x.Value, currentSourceComponent.Value);
-        if (!enumerator.MovePrevious())
-        {
-            return false;
-        }
-
-        foreach (var marker in valueMarkers)
-        {
-            if (enumerator.Current.Value.Equals(marker)) return true;
         }
 
         return false;

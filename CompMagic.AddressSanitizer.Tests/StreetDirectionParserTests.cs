@@ -5,7 +5,7 @@ using CompMagic.AddressSanitizer.Tests.TestHelpers;
 namespace CompMagic.AddressSanitizer.Tests;
 
 [TestClass]
-public class StreetDirectionParserTests
+public sealed class StreetDirectionParserTests
 {
     [TestMethod]
 

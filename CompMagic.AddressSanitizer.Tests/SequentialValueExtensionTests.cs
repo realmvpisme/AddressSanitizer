@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 namespace CompMagic.AddressSanitizer.Tests;
 
 [TestClass]
-public class SequentialValueExtensionTests
+public sealed class SequentialValueExtensionTests
 {
     [TestMethod]
     public void HasSequentialValue_1_Success()

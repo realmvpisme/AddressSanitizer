@@ -8,7 +8,10 @@ namespace CompMagic.AddressSanitizer.Tests;
 [TestClass]
 public sealed class AddressSanitizerTests
 {
-    private readonly AddressSanitizer _addressSanitizer = new();
+    private readonly AddressSanitizer _addressSanitizer =
+        new(AddressSanitizerOptionsBuilder
+            .InitializeWithDefaultSettings()
+            .Build());
     private readonly Dictionary<int, SanitizableAddress> _testAddresses = new();
 
     [TestInitialize]
@@ -295,6 +298,55 @@ public sealed class AddressSanitizerTests
             City = "Pahrump",
             State = "Nevada",
             ZipCode = "12345",
+            Country = "us"
+        });
+        _testAddresses.Add(28, new SanitizableAddress
+        {
+            HouseNumber = "308",
+            Street = "Murphy Street",
+            City = "Interlachen",
+            State = "FL",
+            ZipCode = "32148",
+            Country = "us"
+        });
+        _testAddresses.Add(29, new SanitizableAddress
+        {
+            HouseNumber = "1702",
+            Street = "Ocean Blvd N Ph 51",
+            City = "Myrtle Beach",
+            State = "SC",
+            ZipCode = "29577",
+            Country = "us"
+        });
+        _testAddresses.Add(30, new SanitizableAddress
+        {
+            HouseNumber = "24",
+            Street = "Shadow Creek Court",
+            City = "fairfax",
+            State = "ca",
+            ZipCode = "94930",
+            Country = "us"
+        });
+        
+        _testAddresses.Add(31, new SanitizableAddress
+        {
+            HouseNumber = "1707",
+            Street = "mahogany way",
+            Unit = "apt 63",
+            City = "antioch",
+            State = "ca",
+            ZipCode = "94509",
+            Country = "us"
+        });
+        
+        _testAddresses.Add(32, new SanitizableAddress
+        {
+            HouseNumber = "73450",
+            Street = "country club",
+            Unit = "spc 345",
+            City = "palm desert",
+            State = "ca",
+            ZipCode = "92260",
             Country = "us"
         });
     }
@@ -1075,6 +1127,142 @@ public sealed class AddressSanitizerTests
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "23 23RD AVENUE WEST, UNIT 23, PAHRUMP, NEVADA 12345, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_28()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(28)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "308",
+            Street = "MURPHY",
+            StreetSuffix = "STREET",
+            City = "INTERLACHEN",
+            State = "FLORIDA",
+            StateCode = State.FL,
+            ZipCode = 32148,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "308 MURPHY STREET, INTERLACHEN, FLORIDA 32148, UNITED STATES OF AMERICA"
+        };
+
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_29()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(29)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "1702",
+            Street = "OCEAN",
+            StreetDirectionSuffix = Direction.N,
+            StreetSuffix = "BOULEVARD",
+            Unit = "PH 51",
+            City = "MYRTLE BEACH",
+            State = "SOUTH CAROLINA",
+            StateCode = State.SC,
+            ZipCode = 29577,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "1702 OCEAN BOULEVARD NORTH, PH 51, MYRTLE BEACH, SOUTH CAROLINA 29577, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_30()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(30)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "24",
+            Street = "SHADOW CREEK",
+            StreetSuffix = "COURT",
+            City = "FAIRFAX",
+            State = "CALIFORNIA",
+            StateCode = State.CA,
+            ZipCode = 94930,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "24 SHADOW CREEK COURT, FAIRFAX, CALIFORNIA 94930, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_31()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(31)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "1707",
+            Street = "MAHOGANY",
+            StreetSuffix = "WAY",
+            Unit = "APT 63",
+            City = "ANTIOCH",
+            State = "CALIFORNIA",
+            StateCode = State.CA,
+            ZipCode = 94509,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "1707 MAHOGANY WAY, APT 63, ANTIOCH, CALIFORNIA 94509, UNITED STATES OF AMERICA"
+        };
+
+        Assert.IsTrue(results.Success);
+        Assert.IsNull(results.ErrorMessage);
+        Assert.IsNotNull(sanitizedAddress);
+        Assert.AreEqual(expectedAddress, sanitizedAddress);
+    }
+
+    [TestMethod]
+    public void SanitizedAddress_Success_32()
+    {
+        var results = _addressSanitizer.TrySanitize(_testAddresses.GetValueOrDefault(32)!,
+            out SanitizedAddress? sanitizedAddress);
+
+        var expectedAddress = new SanitizedAddress
+        {
+            HouseNumber = "73450",
+            Street = "COUNTRY",
+            StreetSuffix = "CLUB",
+            Unit = "SPC 345",
+            City = "PALM DESERT",
+            State = "CALIFORNIA",
+            StateCode = State.CA,
+            ZipCode = 92260,
+            Country = "UNITED STATES OF AMERICA",
+            CountryCode = Country.US,
+            Formatted = "73450 COUNTRY CLUB, SPC 345, PALM DESERT, CALIFORNIA 92260, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);

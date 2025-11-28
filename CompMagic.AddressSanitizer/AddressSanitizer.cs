@@ -9,21 +9,21 @@ namespace CompMagic.AddressSanitizer;
 
 public class AddressSanitizer
 {
-    public AddressSanitizerOptions<ISanitizedAddress> Options { get; }
-    //public ISanitizableAddress? OriginalSource { get; private set; }
-
-    public AddressSanitizer(AddressSanitizerOptions<ISanitizedAddress>? options = null)
+    public AddressSanitizer(AddressSanitizerOptions options)
     {
-        Options = options ?? new AddressSanitizerOptions<ISanitizedAddress>();
+        Options = options;
     }
+
+
+    public AddressSanitizerOptions Options { get; }
+
     public SanitizerResult TrySanitize<TSanitizableAddress, TSanitizedAddress>(TSanitizableAddress sanitizableAddress, out TSanitizedAddress? sanitizedAddress)
         where TSanitizableAddress : class, ISanitizableAddress
         where TSanitizedAddress : class, ISanitizedAddress, new()
     {
-        //OriginalSource = sanitizableAddress;
         try
         {
-            var componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression,
+            var componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression!,
                 Options.TargetMatchScenarios.ToImmutableList());
             var parseResults = componentParser.Parse<TSanitizedAddress>();
             sanitizedAddress = parseResults.SanitizedAddress;

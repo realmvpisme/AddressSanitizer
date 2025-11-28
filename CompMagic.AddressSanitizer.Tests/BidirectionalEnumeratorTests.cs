@@ -1,13 +1,12 @@
-﻿using System.Security.Cryptography.X509Certificates;
+﻿using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Extensions.BidirectionalEnumerator;
-using System.Text.RegularExpressions;
-using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Tests.TestHelpers;
+using System.Text.RegularExpressions;
 
 namespace CompMagic.AddressSanitizer.Tests;
 
 [TestClass]
-public class BidirectionalEnumeratorTests
+public sealed class BidirectionalEnumeratorTests
 {
     private IEnumerable<string?> _colorEnumerable = [];
     private IEnumerable<BidirectionalColorTest> _colorEnumerable2 = [];

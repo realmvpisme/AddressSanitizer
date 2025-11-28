@@ -30,7 +30,7 @@ internal class AddressComponentEvaluator
                         .. targetMatchResult.MatchingSourceComponents.Where(x => !TargetedSourceComponents.Contains(x))
                     ], targetMatchResult.MatchingScenarioNumber, targetMatchResult.MatchingScenarioExpression);
 
-                //filteredMatchResult = filterTargetedComponentsBySequentialMatch(filteredMatchResult);
+
 
                 TargetedSourceComponents.AddRange(filteredMatchResult.MatchingSourceComponents);
 
@@ -95,12 +95,12 @@ internal class AddressComponentEvaluator
         foreach (var component in sourceComponents)
         {
             var matchSuccess = targetMatchCallback.Invoke(component, sourceComponents);
-            if (matchSuccess)
+            if (matchSuccess)    
             {
                 matchingComponents.Add(component);
             }
         }
 
         return new TargetMatchResult(matchingComponents.ToImmutableList(), scenarioNumber, targetMatchMatchCallbackExpression.ToString());
-    }
+    } 
 }

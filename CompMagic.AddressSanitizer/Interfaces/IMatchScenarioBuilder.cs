@@ -5,15 +5,15 @@ using CompMagic.AddressSanitizer.Models;
 
 namespace CompMagic.AddressSanitizer.Interfaces;
 
-public interface IMatchScenarioBuilder<TTargetMatchingCallback, TValueParserCallback>
+public interface IMatchScenarioBuilder<TTargetMatchingCallback, TValueParserCallback, TTargetValue>
 where TTargetMatchingCallback : Delegate
 where TValueParserCallback : Delegate
 {
     public Expression<TTargetMatchingCallback> TargetMatchingCallbackExpression { get; }
-    public TargetConfigurationBuilder ParentConfigurationBuilder { get; }
+    public TargetConfigurationBuilder<TTargetValue> ParentConfigurationBuilder { get; }
     public ConfigureValueParserCallback<TTargetMatchingCallback, TValueParserCallback> ConfigureValueParserCallback { get; }
 
-    public TargetConfigurationBuilder SetValueParser(
+    public TargetConfigurationBuilder<TTargetValue> SetValueParser(
         Expression<TValueParserCallback> valueParserCallbackExpression);
 }
 
@@ -31,5 +31,3 @@ public delegate bool TargetMatchCallback(ParseableAddressComponent currentSource
 
 public delegate bool TargetRelativeMatchCallback(
     ParseableAddressComponent currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents);
-
-

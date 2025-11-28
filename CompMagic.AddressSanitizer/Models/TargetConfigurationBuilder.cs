@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 
 namespace CompMagic.AddressSanitizer.Models;
 
-public class TargetConfigurationBuilder
+public class TargetConfigurationBuilder<TTargetValue>
 {
     private readonly Action<List<ITargetMatchScenario>> _buildMatchScenariosCallback;
 
@@ -27,8 +27,8 @@ public class TargetConfigurationBuilder
     /// </summary>
     /// <param name="targetMatchCallbackExpression"></param>
     /// <returns></returns>
-    public IMatchScenarioBuilder<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
-        AddSourceMatchScenario<TTargetValue>(
+    public IMatchScenarioBuilder<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>, TTargetValue>
+        AddSourceMatchScenario(
             Expression<TargetMatchCallback> targetMatchCallbackExpression)
     {
         var builder =
@@ -37,8 +37,8 @@ public class TargetConfigurationBuilder
         return builder;
     }
 
-    public IMatchScenarioBuilder<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>>
-        AddSourceMatchScenario<TTargetValue>(
+    public IMatchScenarioBuilder<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>, TTargetValue>
+        AddSourceMatchScenario(
             Expression<TargetRelativeMatchCallback> targetMatchCallbackExpression)
     {
         var builder =
@@ -70,53 +70,48 @@ public class TargetConfigurationBuilder
     }
 }
 
-public class SingleRelationalComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>>
+public class SingleRelationalComponentMatchScenarioBuilder<TTargetValue>(
+    TargetConfigurationBuilder<TTargetValue> parentConfigurationBuilder,
+    Expression<TargetRelativeMatchCallback> targetMatchingCallbackExpression,
+    ConfigureValueParserCallback<TargetRelativeMatchCallback,
+        RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserConfigureValueParserCallback)
+    : IMatchScenarioBuilder<TargetRelativeMatchCallback,
+        RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>, TTargetValue>
 {
-    public SingleRelationalComponentMatchScenarioBuilder(TargetConfigurationBuilder parentConfigurationBuilder,
-        Expression<TargetRelativeMatchCallback> targetMatchingCallbackExpression,
-        ConfigureValueParserCallback<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserConfigureValueParserCallback)
-    {
-        ParentConfigurationBuilder = parentConfigurationBuilder;
-        TargetMatchingCallbackExpression = targetMatchingCallbackExpression;
-        ConfigureValueParserCallback = valueParserConfigureValueParserCallback;
-    }
+    public Expression<TargetRelativeMatchCallback> TargetMatchingCallbackExpression { get; } = targetMatchingCallbackExpression;
 
-    public Expression<TargetRelativeMatchCallback> TargetMatchingCallbackExpression { get; }
+    public TargetConfigurationBuilder<TTargetValue> ParentConfigurationBuilder { get; } = parentConfigurationBuilder;
 
-    public TargetConfigurationBuilder ParentConfigurationBuilder { get; }
     public ConfigureValueParserCallback<TargetRelativeMatchCallback, RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> ConfigureValueParserCallback
     {
         get;
-    }
+    } = valueParserConfigureValueParserCallback;
 
-    public TargetConfigurationBuilder SetValueParser(Expression<RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserCallbackExpression)
+    public TargetConfigurationBuilder<TTargetValue> SetValueParser(Expression<RelativeValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserCallbackExpression)
     {
         ConfigureValueParserCallback.Invoke(valueParserCallbackExpression, TargetMatchingCallbackExpression);
         return ParentConfigurationBuilder;
     }
 }
 
-public class SingleComponentMatchScenarioBuilder<TTargetValue> : IMatchScenarioBuilder<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
+public class SingleComponentMatchScenarioBuilder<TTargetValue>(
+    TargetConfigurationBuilder<TTargetValue> parentConfigurationBuilder,
+    Expression<TargetMatchCallback> targetMatchingCallbackExpression,
+    ConfigureValueParserCallback<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
+        valueParserConfigurationCallback)
+    : IMatchScenarioBuilder<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>,
+        TTargetValue>
 {
-    public SingleComponentMatchScenarioBuilder(TargetConfigurationBuilder parentConfigurationBuilder,
-        Expression<TargetMatchCallback> targetMatchingCallbackExpression,
-        ConfigureValueParserCallback<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>>
-            ValueParserConfigurationCallback)
-    {
-        ParentConfigurationBuilder = parentConfigurationBuilder;
-        TargetMatchingCallbackExpression = targetMatchingCallbackExpression;
-        ConfigureValueParserCallback = ValueParserConfigurationCallback;
-    }
+    public Expression<TargetMatchCallback> TargetMatchingCallbackExpression { get; } = targetMatchingCallbackExpression;
+    public TargetConfigurationBuilder<TTargetValue> ParentConfigurationBuilder { get; } = parentConfigurationBuilder;
 
-    public Expression<TargetMatchCallback> TargetMatchingCallbackExpression { get; }
-    public TargetConfigurationBuilder ParentConfigurationBuilder { get; }
     public ConfigureValueParserCallback<TargetMatchCallback, ValueParserCallback<TTargetValue, ParseableAddressComponent>> ConfigureValueParserCallback
     {
         get;
-    }
+    } = valueParserConfigurationCallback;
 
 
-    public TargetConfigurationBuilder SetValueParser(
+    public TargetConfigurationBuilder<TTargetValue> SetValueParser(
         Expression<ValueParserCallback<TTargetValue, ParseableAddressComponent>> valueParserCallbackExpression)
     {
         ConfigureValueParserCallback.Invoke(valueParserCallbackExpression, TargetMatchingCallbackExpression);

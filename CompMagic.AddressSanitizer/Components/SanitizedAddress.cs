@@ -35,7 +35,7 @@ public class SanitizedAddress : ISanitizedAddress
         set => _country = value;
     }
     public string Formatted { get; set; }
-    public string ToApiQueryString()
+    public virtual string ToApiQueryString()
     {
         var stringArray = ToStringArray();
         var stringBuilder = new StringBuilder();
@@ -51,7 +51,7 @@ public class SanitizedAddress : ISanitizedAddress
         return stringBuilder.ToString();
     }
 
-    public string[] ToStringArray()
+    public virtual string[] ToStringArray()
     {
         var commaStrippedString = Formatted.Replace(',', ' ');
         var stringArray = commaStrippedString.Split(' ').Where(x => !string.IsNullOrEmpty(x)).ToArray();

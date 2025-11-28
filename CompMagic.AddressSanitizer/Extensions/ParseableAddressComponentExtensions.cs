@@ -4,15 +4,14 @@ namespace CompMagic.AddressSanitizer.Extensions;
 
 internal static class ParseableAddressComponentExtensions
 {
-    public static int GetMedianSubcomponentIndex(this List<ParseableAddressComponent> components)
+    public static bool ValueEquals(this ParseableAddressComponent? addressComponent, string? matchValue)
     {
-        if (components.Count == 0)
+
+        if (addressComponent == null)
         {
-            return 0;
+            return false;
         }
 
-        var subComponentIndexes = components.SelectMany(x => x.SubComponents).Select(y => y.CharacterIndex).ToList();
-
-        return subComponentIndexes.Median();
+        return addressComponent?.Value.Equals(matchValue) ?? false;
     }
 }

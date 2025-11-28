@@ -5,7 +5,6 @@ using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
-using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -240,7 +239,25 @@ internal class AddressComponentParser
 
         return formattedStringBuilder.ToString();
     }
-    
+
+    private string? replaceInvalidCharacters(string? str)
+    {
+        if (string.IsNullOrEmpty(str) || string.IsNullOrWhiteSpace(str)) return null;
+
+        var stringBuilder = new StringBuilder();
+        foreach (var character in str)
+            if (_validCharacterRegex.IsMatch([character]))
+            {
+                stringBuilder.Append(character);
+            }
+            else
+            {
+                stringBuilder.Append(" ");
+            }
+
+        var trimmedString = stringBuilder.ToString().Trim();
+        return trimmedString.ToUpper();
+    }
 
     private string? trimInvalidCharacters(string? str)
     {
@@ -278,7 +295,7 @@ internal class AddressComponentParser
     {
         var results = new List<AddressComponent<string>>();
 
-        var trimmedValue = trimInvalidCharacters(inputValue.ToUpper());
+        var trimmedValue = replaceInvalidCharacters(inputValue.ToUpper());
         if (string.IsNullOrEmpty(trimmedValue))
             throw new AddressSanitizerException("Failed to create source address components. No valid characters found in source address.");
         var splitStringValue = trimmedValue.Split(" ");
