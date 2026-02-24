@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace CompMagic.AddressSanitizer;
 
-public class AddressSanitizerOptions
+public sealed class AddressSanitizerOptions
 {
 
     /// <summary>
@@ -17,4 +17,5 @@ public class AddressSanitizerOptions
     public Regex? ValidCharacterExpression { get; set; }
 
     public List<ITargetMatchScenario> TargetMatchScenarios { get; } = [];
+
 }

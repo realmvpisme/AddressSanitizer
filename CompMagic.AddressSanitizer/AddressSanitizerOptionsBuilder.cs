@@ -4,6 +4,7 @@ using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
 using System.Linq.Expressions;
 using System.Text.RegularExpressions;
+using CompMagic.AddressSanitizer.Enums;
 
 namespace CompMagic.AddressSanitizer;
 

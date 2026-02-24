@@ -365,7 +365,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "ROAD",
             City = "HARRISON",
             StateCode = State.AR,
-            ZipCode = 72601,
+            PostalCode = 72601.ToString(),
             CountryCode = Country.US,
             Formatted = "2594 B OLD BERGMAN ROAD, HARRISON, ARKANSAS 72601, UNITED STATES OF AMERICA"
         };
@@ -398,7 +398,7 @@ public sealed class AddressSanitizerTests
             Unit = "LAUNDRY",
             City = "JOLIET",
             StateCode = State.IL,
-            ZipCode = 60435,
+            PostalCode = 60435.ToString(),
             CountryCode = Country.US,
             Formatted = "2359 WHITE BIRCH LANE, FLOOR 3, LAUNDRY, JOLIET, ILLINOIS 60435, UNITED STATES OF AMERICA"
         };
@@ -432,7 +432,7 @@ public sealed class AddressSanitizerTests
             Unit = "APT A",
             City = "THOMPSON FALLS",
             StateCode = State.MT,
-            ZipCode = 59873,
+            PostalCode = 59873.ToString(),
             CountryCode = Country.US,
             Formatted =
                 "451 MT SILCOX DRIVE, BUILDING 2, FLOOR 1, APT A, THOMPSON FALLS, MONTANA 59873, UNITED STATES OF AMERICA"
@@ -467,7 +467,7 @@ public sealed class AddressSanitizerTests
             Unit = "SUITE 2222",
             City = "BALTIMORE",
             StateCode = State.MD,
-            ZipCode = 21202,
+            PostalCode = 21202.ToString(),
             CountryCode = Country.US,
             Formatted =
                 "200 SAINT PAUL PLACE, FLOOR 21, SUITE 2222, BALTIMORE, MARYLAND 21202, UNITED STATES OF AMERICA"
@@ -501,7 +501,7 @@ public sealed class AddressSanitizerTests
             Street = "HC 33",
             City = "COMPTON",
             StateCode = State.AR,
-            ZipCode = 72624,
+            PostalCode = 72624.ToString(),
             CountryCode = Country.US,
             Formatted = "BOX 39 HC 33, COMPTON, ARKANSAS 72624, UNITED STATES OF AMERICA"
         };
@@ -532,7 +532,7 @@ public sealed class AddressSanitizerTests
             Floor = 1,
             City = "RIVERDALE",
             StateCode = State.IL,
-            ZipCode = 60406,
+            PostalCode = 60406.ToString(),
             CountryCode = Country.US,
             Formatted = "13925 SOUTH SCHOOL STREET, FLOOR 1, RIVERDALE, ILLINOIS 60406, UNITED STATES OF AMERICA"
         };
@@ -558,7 +558,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "STREET",
             City = "RIVERDALE",
             StateCode = State.IL,
-            ZipCode = 60406,
+            PostalCode = 60406.ToString(),
             CountryCode = Country.US,
             Formatted = "13925 SOUTH SCHOOL STREET, RIVERDALE, ILLINOIS 60406, UNITED STATES OF AMERICA"
         };
@@ -582,7 +582,7 @@ public sealed class AddressSanitizerTests
             Unit = "2-105",
             City = "MARCO ISLAND",
             StateCode = State.FL,
-            ZipCode = 34145,
+            PostalCode = 34145.ToString(),
             CountryCode = Country.US,
             Formatted = "56 GREENBRIER STREET, 2-105, MARCO ISLAND, FLORIDA 34145, UNITED STATES OF AMERICA"
         };
@@ -608,7 +608,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "STREET",
             City = "MONTURA RANCHES",
             StateCode = State.FL,
-            ZipCode = 33440,
+            PostalCode = 33440.ToString(),
             CountryCode = Country.US,
             Formatted = "835 SOUTH ORANGE STREET, MONTURA RANCHES, FLORIDA 33440, UNITED STATES OF AMERICA"
         };
@@ -637,7 +637,7 @@ public sealed class AddressSanitizerTests
             Unit = "APT B",
             City = "HARLOWTON",
             StateCode = State.MT,
-            ZipCode = 59036,
+            PostalCode = 59036.ToString(),
             CountryCode = Country.US,
             Formatted = "17 A AVENUE SOUTH, FLOOR 2, APT B, HARLOWTON, MONTANA 59036, UNITED STATES OF AMERICA"
         };
@@ -663,7 +663,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "AVENUE",
             City = "DE WITT",
             StateCode = State.AR,
-            ZipCode = 72042,
+            PostalCode = 72042.ToString(),
             CountryCode = Country.US,
             Formatted = "312 1/2 EAST HALIBURTON AVENUE, DE WITT, ARKANSAS 72042, UNITED STATES OF AMERICA"
         };
@@ -690,16 +690,16 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "STREET",
             City = "CAPE CORAL",
             StateCode = State.FL,
-            ZipCode = 33990,
+            PostalCode = "33990-1234",
             CountryCode = Country.US,
-            Formatted = "1023 SOUTH EAST 11TH STREET, CAPE CORAL, FLORIDA 33990, UNITED STATES OF AMERICA"
+            Formatted = "1023 SOUTH EAST 11TH STREET, CAPE CORAL, FLORIDA 33990-1234, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("1023+SOUTH+EAST+11TH+STREET+CAPE+CORAL+FLORIDA+33990+UNITED+STATES+OF+AMERICA",
+        Assert.AreEqual("1023+SOUTH+EAST+11TH+STREET+CAPE+CORAL+FLORIDA+33990-1234+UNITED+STATES+OF+AMERICA",
             sanitizedAddress.ToApiQueryString());
     }
 
@@ -716,7 +716,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "STREET",
             City = "SILOAM SPRINGS",
             StateCode = State.AR,
-            ZipCode = 72761,
+            PostalCode = 72761.ToString(),
             CountryCode = Country.US,
             Formatted = "116 1/2 SOUTH BROADWAY STREET, SILOAM SPRINGS, ARKANSAS 72761, UNITED STATES OF AMERICA"
         };
@@ -742,7 +742,7 @@ public sealed class AddressSanitizerTests
             Building = "B",
             City = "STUTTGART",
             StateCode = State.AR,
-            ZipCode = 72160,
+            PostalCode = 72160.ToString(),
             CountryCode = Country.US,
             Formatted = "7 D AND J ROAD, BUILDING B, STUTTGART, ARKANSAS 72160, UNITED STATES OF AMERICA"
         };
@@ -767,7 +767,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "DRIVE",
             City = "BELLA VISTA",
             StateCode = State.AR,
-            ZipCode = 72715,
+            PostalCode = 72715.ToString(),
             CountryCode = Country.US,
             Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
         };
@@ -792,7 +792,7 @@ public sealed class AddressSanitizerTests
             StreetSuffix = "DRIVE",
             City = "BELLA VISTA",
             StateCode = State.AR,
-            ZipCode = 72715,
+            PostalCode = 72715.ToString(),
             CountryCode = Country.US,
             Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
         };
@@ -820,7 +820,7 @@ public sealed class AddressSanitizerTests
             City = "FAYETTEVILLE",
             State = "ARKANSAS",
             StateCode = State.AR,
-            ZipCode = 72704,
+            PostalCode = 72704.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "2961 NORTH BLUEGRASS PLACE, FAYETTEVILLE, ARKANSAS 72704, UNITED STATES OF AMERICA"
@@ -858,7 +858,7 @@ public sealed class AddressSanitizerTests
             City = "LOMIRA",
             State = "WISCONSIN",
             StateCode = State.WI,
-            ZipCode = 53048,
+            PostalCode = 53048.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "N10560 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
@@ -884,7 +884,7 @@ public sealed class AddressSanitizerTests
             City = "LOMIRA",
             State = "WISCONSIN",
             StateCode = State.WI,
-            ZipCode = 53048,
+            PostalCode = 53048.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "N10560 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
@@ -910,7 +910,7 @@ public sealed class AddressSanitizerTests
             City = "PEWAUKEE",
             State = "WISCONSIN",
             StateCode = State.WI,
-            ZipCode = 53072,
+            PostalCode = 53072.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "W266N2150 CATTAIL COURT, PEWAUKEE, WISCONSIN 53072, UNITED STATES OF AMERICA"
@@ -936,7 +936,7 @@ public sealed class AddressSanitizerTests
             City = "PEWAUKEE",
             State = "WISCONSIN",
             StateCode = State.WI,
-            ZipCode = 53072,
+            PostalCode = 53072.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "W266N2150 CATTAIL COURT, PEWAUKEE, WISCONSIN 53072, UNITED STATES OF AMERICA"
@@ -961,7 +961,7 @@ public sealed class AddressSanitizerTests
             City = "MITCHELL",
             State = "WISCONSIN",
             StateCode = State.WI,
-            ZipCode = 53011,
+            PostalCode = 53011.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "W6986 COUNTY ROAD F, MITCHELL, WISCONSIN 53011, UNITED STATES OF AMERICA"
@@ -988,7 +988,7 @@ public sealed class AddressSanitizerTests
             City = "MANTECA",
             State = "CALIFORNIA",
             StateCode = State.CA,
-            ZipCode = 95336,
+            PostalCode = 95336.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "1830 E AVENUE, MANTECA, CALIFORNIA 95336, UNITED STATES OF AMERICA"
@@ -1015,7 +1015,7 @@ public sealed class AddressSanitizerTests
             City = "LOS BANOS",
             State = "CALIFORNIA",
             StateCode = State.CA,
-            ZipCode = 93635,
+            PostalCode = 93635.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "436 N ROAD, LOS BANOS, CALIFORNIA 93635, UNITED STATES OF AMERICA"
@@ -1041,7 +1041,7 @@ public sealed class AddressSanitizerTests
             City = "LOUISVILLE",
             State = "KENTUCKY",
             StateCode = State.KY,
-            ZipCode = 40272,
+            PostalCode = 40272.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "6624 SOUTH DRIVE, LOUISVILLE, KENTUCKY 40272, UNITED STATES OF AMERICA"
@@ -1067,7 +1067,7 @@ public sealed class AddressSanitizerTests
             City = "MINDEN",
             State = "NEVADA",
             StateCode = State.NV,
-            ZipCode = 89423,
+            PostalCode = 89423.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "1761 MAHOGANY CIRCLE, MINDEN, NEVADA 89423, UNITED STATES OF AMERICA"
@@ -1095,7 +1095,7 @@ public sealed class AddressSanitizerTests
             City = "PAHRUMP",
             State = "NEVADA",
             StateCode = State.NV,
-            ZipCode = 12345,
+            PostalCode = 12345.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "23 23RD AVENUE WEST, PAHRUMP, NEVADA 12345, UNITED STATES OF AMERICA"
@@ -1123,7 +1123,7 @@ public sealed class AddressSanitizerTests
             City = "PAHRUMP",
             State = "NEVADA",
             StateCode = State.NV,
-            ZipCode = 12345,
+            PostalCode = 12345.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "23 23RD AVENUE WEST, UNIT 23, PAHRUMP, NEVADA 12345, UNITED STATES OF AMERICA"
@@ -1149,7 +1149,7 @@ public sealed class AddressSanitizerTests
             City = "INTERLACHEN",
             State = "FLORIDA",
             StateCode = State.FL,
-            ZipCode = 32148,
+            PostalCode = 32148.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "308 MURPHY STREET, INTERLACHEN, FLORIDA 32148, UNITED STATES OF AMERICA"
@@ -1178,7 +1178,7 @@ public sealed class AddressSanitizerTests
             City = "MYRTLE BEACH",
             State = "SOUTH CAROLINA",
             StateCode = State.SC,
-            ZipCode = 29577,
+            PostalCode = 29577.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "1702 OCEAN BOULEVARD NORTH, PH 51, MYRTLE BEACH, SOUTH CAROLINA 29577, UNITED STATES OF AMERICA"
@@ -1205,7 +1205,7 @@ public sealed class AddressSanitizerTests
             City = "FAIRFAX",
             State = "CALIFORNIA",
             StateCode = State.CA,
-            ZipCode = 94930,
+            PostalCode = 94930.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "24 SHADOW CREEK COURT, FAIRFAX, CALIFORNIA 94930, UNITED STATES OF AMERICA"
@@ -1232,7 +1232,7 @@ public sealed class AddressSanitizerTests
             City = "ANTIOCH",
             State = "CALIFORNIA",
             StateCode = State.CA,
-            ZipCode = 94509,
+            PostalCode = 94509.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "1707 MAHOGANY WAY, APT 63, ANTIOCH, CALIFORNIA 94509, UNITED STATES OF AMERICA"
@@ -1259,7 +1259,7 @@ public sealed class AddressSanitizerTests
             City = "PALM DESERT",
             State = "CALIFORNIA",
             StateCode = State.CA,
-            ZipCode = 92260,
+            PostalCode = 92260.ToString(),
             Country = "UNITED STATES OF AMERICA",
             CountryCode = Country.US,
             Formatted = "73450 COUNTRY CLUB, SPC 345, PALM DESERT, CALIFORNIA 92260, UNITED STATES OF AMERICA"

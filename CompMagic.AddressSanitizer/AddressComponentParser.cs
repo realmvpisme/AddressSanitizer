@@ -64,8 +64,8 @@ internal class AddressComponentParser
         Dictionary<string, TargetMatchResult> targetMatchResults = new();
 
         //!!WARNING!! The order these properties are set in is very important because it controls the order in which each target value is parsed which can in turn effect the parsed value. !!WARNING!!
-        var parseZipCodeResults = parseComponents(x => x.ZipCode);
-        targetMatchResults.Add(nameof(ISanitizedAddress.ZipCode), parseZipCodeResults.MatchResult);
+        var parseZipCodeResults = parseComponents(x => x.PostalCode);
+        targetMatchResults.Add(nameof(ISanitizedAddress.PostalCode), parseZipCodeResults.MatchResult);
 
         var parseCountryCodeResults = parseComponents(x => x.CountryCode);
         targetMatchResults.Add(nameof(ISanitizedAddress.CountryCode), parseCountryCodeResults.MatchResult);
@@ -102,7 +102,7 @@ internal class AddressComponentParser
 
         var sanitizedAddressResult = new TSanitizedAddress()
         {
-            ZipCode = parseZipCodeResults.ParsedValue,
+            PostalCode = parseZipCodeResults.ParsedValue,
             CountryCode = parseCountryCodeResults.ParsedValue,
             StateCode = parseStateCodeResults.ParsedValue,
             City = parseCityResults.ParsedValue,
@@ -233,7 +233,7 @@ internal class AddressComponentParser
             .Append(", ")
             .Append(sanitizedAddress.State)
             .Append(" ")
-            .Append(sanitizedAddress.ZipCode)
+            .Append(sanitizedAddress.PostalCode)
             .Append(", ")
             .Append(sanitizedAddress.Country);
 

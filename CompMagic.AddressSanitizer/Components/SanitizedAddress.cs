@@ -25,7 +25,7 @@ public class SanitizedAddress : ISanitizedAddress
         set => _state = value;
     }
 
-    public int ZipCode { get; set; }
+    public string PostalCode { get; set; }
     public Country CountryCode { get; set; }
 
     private string _country;

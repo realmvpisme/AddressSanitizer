@@ -15,10 +15,12 @@ public interface ISanitizedAddress
     string City { get; set; }
     State StateCode { get; set; }
     string State { get; set; }
-    int ZipCode { get; set; }
+
+    string PostalCode { get; set; }
     Country CountryCode { get; set; }
     string Country { get; set; }
     string Formatted { get; set; }
+   
 
     string ToApiQueryString();
 

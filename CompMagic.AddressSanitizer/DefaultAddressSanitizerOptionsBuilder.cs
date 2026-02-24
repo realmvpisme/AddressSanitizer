@@ -26,14 +26,15 @@ public sealed class DefaultAddressSanitizerOptionsBuilder : AddressSanitizerOpti
 
         #region ZipCode
 
-        ConfigureTarget(x => x.ZipCode)
+        ConfigureTarget(x => x.PostalCode)
             .AddSourceMatchScenario(c => c.HasRegexMatch(new Regex("^[0-9]{5}$"))
                                          && c.HasSourcePropertyName(p => p.ZipCode)
                                          && c.HasIntegerMatch(5))
-            .SetValueParser(c => c.ParseInteger())
-            .AddSourceMatchScenario(c => c.HasRegexMatch(new Regex("^[0-9]{5}(?=-)"))
+            .SetValueParser(c => c.Value)
+
+            .AddSourceMatchScenario(c => c.HasRegexMatch(new Regex("^[0-9]{5}-[0-9]{4}"))
                                          && c.HasSourcePropertyName(p => p.ZipCode))
-            .SetValueParser(c => int.Parse(Regex.Match(c.Value, "^[0-9]{5}(?=-)").Value))
+            .SetValueParser(c => c.Value)
             .Build();
 
         #endregion
