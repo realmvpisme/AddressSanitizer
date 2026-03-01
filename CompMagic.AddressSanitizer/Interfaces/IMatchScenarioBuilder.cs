@@ -30,4 +30,4 @@ public delegate void ConfigureValueParserCallback<TMatchComponentCallback, TValu
 public delegate bool TargetMatchCallback(ParseableAddressComponent currentSourceComponent);
 
 public delegate bool TargetRelativeMatchCallback(
-    ParseableAddressComponent currentSourceComponent, ImmutableList<ParseableAddressComponent> allSourceComponents);
+    ParseableAddressComponent currentSourceComponent, List<ParseableAddressComponent> allSourceComponents);

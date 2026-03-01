@@ -2,7 +2,6 @@ using CompMagic.AddressSanitizer.Components;
 using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
-using System.Collections.Immutable;
 using System.Text;
 
 namespace CompMagic.AddressSanitizer;
@@ -24,7 +23,7 @@ public class AddressSanitizer
         try
         {
             var componentParser = new AddressComponentParser(sanitizableAddress, Options.ValidCharacterExpression!,
-                Options.TargetMatchScenarios.ToImmutableList());
+                Options.TargetMatchScenarios);
             var parseResults = componentParser.Parse<TSanitizedAddress>();
             sanitizedAddress = parseResults.SanitizedAddress;
             return new SanitizerResult(true, null, parseResults.TargetMatchResults);
@@ -43,8 +42,8 @@ public class AddressSanitizer
         }
     }
 
-    public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string city, string state, string zipCode, string country, out TSanitizedAddress? sanitizedAddress)
-    where TSanitizedAddress : class, ISanitizedAddress, new() => TrySanitize(streetAddress, null, city, state, zipCode, country, out sanitizedAddress);
+    public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string city, string state, string postalCode, string country, out TSanitizedAddress? sanitizedAddress)
+    where TSanitizedAddress : class, ISanitizedAddress, new() => TrySanitize(streetAddress, null, city, state, postalCode, country, out sanitizedAddress);
 
     public SanitizerResult TrySanitize<TSanitizedAddress>(string streetAddress, string? unit, string city, string state,
         string zipCode, string country, out TSanitizedAddress? sanitizedAddress)
@@ -55,62 +54,62 @@ public class AddressSanitizer
             Street = streetAddress,
             Unit = unit,
             City = city,
-            State = state,
-            ZipCode = zipCode,
+            StateOrProvince = state,
+            PostalCode = zipCode,
             Country = country
         };
         return TrySanitize(sanitizableAddress, out sanitizedAddress);
     }
 
-    private string originalSourceToString(ISanitizableAddress OriginalSource)
+    private string originalSourceToString(ISanitizableAddress originalSource)
     {
         var stringBuilder = new StringBuilder();
-        if (!string.IsNullOrEmpty(OriginalSource?.HouseNumber)) stringBuilder.Append(OriginalSource.HouseNumber);
+        if (!string.IsNullOrEmpty(originalSource?.HouseNumber)) stringBuilder.Append(originalSource.HouseNumber);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.StreetDirectionPrefix))
+        if (!string.IsNullOrEmpty(originalSource?.StreetDirectionPrefix))
             stringBuilder
                 .Append(" ")
-                .Append(OriginalSource.StreetDirectionPrefix);
+                .Append(originalSource.StreetDirectionPrefix);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.Street))
+        if (!string.IsNullOrEmpty(originalSource?.Street))
             stringBuilder
                 .Append(" ")
-                .Append(OriginalSource.Street);
+                .Append(originalSource.Street);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.StreetDirectionSuffix))
+        if (!string.IsNullOrEmpty(originalSource?.StreetDirectionSuffix))
         {
             stringBuilder.Append(" ")
-                .Append(OriginalSource?.StreetDirectionSuffix);
+                .Append(originalSource?.StreetDirectionSuffix);
         }
 
-        if (!string.IsNullOrEmpty(OriginalSource?.Unit))
+        if (!string.IsNullOrEmpty(originalSource?.Unit))
             stringBuilder.Append(" ")
-                .Append(OriginalSource.Unit);
+                .Append(originalSource.Unit);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.Building))
+        if (!string.IsNullOrEmpty(originalSource?.Building))
             stringBuilder
                 .Append(" ")
-                .Append(OriginalSource.Building);
+                .Append(originalSource.Building);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.Floor))
+        if (!string.IsNullOrEmpty(originalSource?.Floor))
             stringBuilder.Append(" ")
-                .Append(OriginalSource.Floor);
+                .Append(originalSource.Floor);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.City))
+        if (!string.IsNullOrEmpty(originalSource?.City))
             stringBuilder
                 .Append(" ")
-                .Append(OriginalSource.City);
-        if (!string.IsNullOrEmpty(OriginalSource?.State))
+                .Append(originalSource.City);
+        if (!string.IsNullOrEmpty(originalSource?.StateOrProvince))
             stringBuilder
                 .Append(", ")
-                .Append(OriginalSource.State);
+                .Append(originalSource.StateOrProvince);
 
-        if (!string.IsNullOrEmpty(OriginalSource?.ZipCode))
+        if (!string.IsNullOrEmpty(originalSource?.PostalCode))
             stringBuilder.Append(" ")
-                .Append(OriginalSource.ZipCode);
-        if (!string.IsNullOrEmpty(OriginalSource?.Country))
+                .Append(originalSource.PostalCode);
+        if (!string.IsNullOrEmpty(originalSource?.Country))
             stringBuilder.Append(", ")
-                .Append(OriginalSource.Country);
+                .Append(originalSource.Country);
 
 
         return stringBuilder.ToString();

@@ -24,7 +24,7 @@ public class AddressSanitizerOptionsBuilder
     /// </summary>
     /// <returns>AddressSanitizerOptionsBuilder</returns>
     public static AddressSanitizerOptionsBuilder InitializeWithDefaultSettings() =>
-        new DefaultAddressSanitizerOptionsBuilder();
+        new DefaultOptionsBuilder();
 
     /// <summary>
     /// Builds and returns a <c>AddressSanitizerOptions</c> instance based on the configured settings.

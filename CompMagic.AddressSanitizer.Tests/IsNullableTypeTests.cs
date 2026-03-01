@@ -21,11 +21,11 @@ public class IsNullableTypeTests
         Assert.IsTrue(_testSubject.IsPropertyNullable(x => x.Building));
         Assert.IsTrue(_testSubject.IsPropertyNullable(x => x.Floor));
         Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.City));
-        Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.State));
-        Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.StateCode));
+        Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.StateOrProvince));
+        Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.StateOrProvince));
         Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.PostalCode));
         Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.Country));
-        Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.CountryCode));
+        Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.Country));
         Assert.IsFalse(_testSubject.IsPropertyNullable(x => x.Formatted));
     }
 
@@ -41,11 +41,11 @@ public class IsNullableTypeTests
         Assert.IsTrue(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizableAddress.Building)));
         Assert.IsTrue(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizableAddress.Floor)));
         Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.City)));
-        Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.State)));
-        Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.StateCode)));
+        Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.StateOrProvince)));
+        Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.StateOrProvince)));
         Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.PostalCode)));
         Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.Country)));
-        Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.CountryCode)));
+        Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.Country)));
         Assert.IsFalse(typeof(ISanitizedAddress).IsPropertyNullable(nameof(ISanitizedAddress.Formatted)));
     }
 }

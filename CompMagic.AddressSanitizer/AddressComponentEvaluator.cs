@@ -3,7 +3,6 @@ using CompMagic.AddressSanitizer.Exceptions;
 using CompMagic.AddressSanitizer.Extensions;
 using CompMagic.AddressSanitizer.Interfaces;
 using CompMagic.AddressSanitizer.Models;
-using System.Collections.Immutable;
 using System.Linq.Expressions;
 
 namespace CompMagic.AddressSanitizer;
@@ -12,10 +11,9 @@ internal class AddressComponentEvaluator
 {
 
     public List<ParseableAddressComponent> TargetedSourceComponents { get; } = [];
-    public List<ParseableAddressComponent> IgnoredSourceComponents { get; } = [];
 
-    public TargetMatchResult EvaluateSourceComponents(
-        ImmutableList<ITargetMatchScenario> targetMatchScenarios, ImmutableList<ParseableAddressComponent> sourceComponents, string targetPropertyName)
+    public TargetMatchResult EvaluateSourceComponents(List<ITargetMatchScenario> targetMatchScenarios,
+        List<ParseableAddressComponent> sourceComponents, string targetPropertyName)
     {
         foreach (var targetMatchScenario in targetMatchScenarios.OrderBy(x => x.ScenarioNumber))
         {
@@ -50,7 +48,7 @@ internal class AddressComponentEvaluator
     }
 
     private TargetMatchResult evaluateSourceComponents(ITargetMatchScenario targetMatchScenario,
-        ImmutableList<ParseableAddressComponent> sourceComponents)
+        List<ParseableAddressComponent> sourceComponents)
     {
         if (targetMatchScenario.MatchCallbackExpression is Expression<TargetMatchCallback> singleSourceCallbackExpression)
         {
@@ -71,7 +69,7 @@ internal class AddressComponentEvaluator
     }
 
     private TargetMatchResult invokeMatchCallback(Expression<TargetMatchCallback> targetMatchCallbackExpression,
-        ImmutableList<ParseableAddressComponent> sourceComponents, int scenarioNumber)
+        List<ParseableAddressComponent> sourceComponents, int scenarioNumber)
     {
         var matchingComponents = new List<ParseableAddressComponent>();
         var targetMatchCallback = targetMatchCallbackExpression.Compile();
@@ -84,11 +82,12 @@ internal class AddressComponentEvaluator
             }
         }
 
-        return new TargetMatchResult(matchingComponents.ToImmutableList(), scenarioNumber, targetMatchCallbackExpression.ToString());
+        return new TargetMatchResult(matchingComponents, scenarioNumber, targetMatchCallbackExpression.ToString());
     }
 
     private TargetMatchResult invokeMatchCallback(
-        Expression<TargetRelativeMatchCallback> targetMatchMatchCallbackExpression, ImmutableList<ParseableAddressComponent> sourceComponents, int scenarioNumber)
+        Expression<TargetRelativeMatchCallback> targetMatchMatchCallbackExpression,
+        List<ParseableAddressComponent> sourceComponents, int scenarioNumber)
     {
         var matchingComponents = new List<ParseableAddressComponent>();
         var targetMatchCallback = targetMatchMatchCallbackExpression.Compile();
@@ -101,6 +100,6 @@ internal class AddressComponentEvaluator
             }
         }
 
-        return new TargetMatchResult(matchingComponents.ToImmutableList(), scenarioNumber, targetMatchMatchCallbackExpression.ToString());
+        return new TargetMatchResult(matchingComponents, scenarioNumber, targetMatchMatchCallbackExpression.ToString());
     } 
 }

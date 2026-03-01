@@ -1,4 +1,6 @@
 using CompMagic.AddressSanitizer.Enums;
+using CompMagic.AddressSanitizer.Locations;
+using Country = CompMagic.AddressSanitizer.Locations.Country;
 
 namespace CompMagic.AddressSanitizer.Interfaces;
 
@@ -13,12 +15,9 @@ public interface ISanitizedAddress
     string? Building { get; set; }
     int? Floor { get; set; }
     string City { get; set; }
-    State StateCode { get; set; }
-    string State { get; set; }
-
+    SubLocation StateOrProvince { get; set; }
     string PostalCode { get; set; }
-    Country CountryCode { get; set; }
-    string Country { get; set; }
+    Country Country { get; set; }
     string Formatted { get; set; }
    
 

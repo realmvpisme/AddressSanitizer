@@ -1,7 +1,8 @@
 using CompMagic.AddressSanitizer.Enums;
 using CompMagic.AddressSanitizer.Interfaces;
+using CompMagic.AddressSanitizer.Locations;
 using System.Text;
-using CompMagic.AddressSanitizer.Extensions;
+using Country = CompMagic.AddressSanitizer.Locations.Country;
 
 namespace CompMagic.AddressSanitizer.Components;
 
@@ -16,24 +17,11 @@ public class SanitizedAddress : ISanitizedAddress
     public string? Building { get; set; }
     public int? Floor { get; set; }
     public string City { get; set; }
-    public State StateCode { get; set; }
-
-    private string _state;
-    public virtual string State
-    {
-        get => !string.IsNullOrEmpty(_state) ? _state : StateCode.GetDisplayName().ToUpper();
-        set => _state = value;
-    }
+    public SubLocation StateOrProvince { get; set; }
 
     public string PostalCode { get; set; }
-    public Country CountryCode { get; set; }
+    public Country Country { get; set; }
 
-    private string _country;
-    public virtual string Country
-    {
-        get => !string.IsNullOrEmpty(_country) ? _country : CountryCode.GetDisplayName().ToUpper();
-        set => _country = value;
-    }
     public string Formatted { get; set; }
     public virtual string ToApiQueryString()
     {

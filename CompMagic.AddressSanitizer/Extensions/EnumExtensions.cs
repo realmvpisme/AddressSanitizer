@@ -13,9 +13,6 @@ internal static class EnumExtensions
         return displayAttribute?.Name ?? value.ToString();
     }
 
-    public static bool IsDeclaredByValueOrDisplayName<TEnum>(string? valueOrDisplayName, bool ignoreCase)
-        where TEnum : struct, Enum =>
-        TryParseValueThenDisplayName(valueOrDisplayName, ignoreCase, out TEnum _);
     public static bool TryParseValueThenDisplayName<TEnum>(string? valueOrDisplayName, bool ignoreCase,
         out TEnum parsedValue)
         where TEnum : struct, Enum

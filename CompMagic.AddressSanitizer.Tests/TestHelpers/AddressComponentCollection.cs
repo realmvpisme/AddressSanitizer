@@ -4,7 +4,7 @@ namespace CompMagic.AddressSanitizer.Tests.TestHelpers;
 
 internal class AddressComponentCollection
 {
-    public List<AddressComponent<string>> Components { get; } = new();
+    public List<AddressComponent> Components { get; } = new();
 
     public AddressComponentCollection AddComponent(string componentValue)
     {
@@ -35,7 +35,7 @@ internal class AddressComponentCollection
                 currentCharacterIndex++;
             }
 
-            var newComponent = new AddressComponent<string>(value, currentComponentIndex, componentCharacters);
+            var newComponent = new AddressComponent(value, currentComponentIndex, componentCharacters, string.Empty);
             Components.Add(newComponent);
             currentComponentIndex++;
         }

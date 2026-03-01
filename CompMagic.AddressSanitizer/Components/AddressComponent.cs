@@ -1,22 +1,22 @@
 namespace CompMagic.AddressSanitizer.Components;
 
-public class AddressComponent<TValue> : IComparable<AddressComponent<TValue>>
-where TValue : IConvertible?
+public class AddressComponent : IComparable<AddressComponent>
 {
-    public AddressComponent(TValue value, int index, List<AddressSubComponent> subComponents)
+    public AddressComponent(string value, int index, List<AddressSubComponent> subComponents, string propertyName)
     {
         Value = value;
         SubComponents = subComponents;
         Index = index;
+        PropertyName = propertyName;
     }
 
-
-    public TValue Value { get; set; }
+    public string Value { get; set; }
     public int Index { get; set; }
     public List<AddressSubComponent> SubComponents { get; set; }
+    public string PropertyName { get; }
 
 
-    public int CompareTo(AddressComponent<TValue>? other)
+    public int CompareTo(AddressComponent? other)
     {
         if (ReferenceEquals(this, other)) return 0;
         if (other is null) return 1;

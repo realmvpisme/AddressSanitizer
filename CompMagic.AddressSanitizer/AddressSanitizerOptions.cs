@@ -1,5 +1,6 @@
 ﻿using CompMagic.AddressSanitizer.Interfaces;
 using System.Text.RegularExpressions;
+using CompMagic.AddressSanitizer.Locations;
 
 namespace CompMagic.AddressSanitizer;
 
@@ -17,5 +18,4 @@ public sealed class AddressSanitizerOptions
     public Regex? ValidCharacterExpression { get; set; }
 
     public List<ITargetMatchScenario> TargetMatchScenarios { get; } = [];
-
 }

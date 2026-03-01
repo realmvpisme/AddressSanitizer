@@ -10,7 +10,7 @@ public sealed class BidirectionalEnumeratorTests
 {
     private IEnumerable<string?> _colorEnumerable = [];
     private IEnumerable<BidirectionalColorTest> _colorEnumerable2 = [];
-    private IEnumerable<AddressComponent<string>> _addressEnumerable = [];
+    private IEnumerable<AddressComponent> _addressEnumerable = [];
 
     [TestInitialize]
     public void Initialize()
