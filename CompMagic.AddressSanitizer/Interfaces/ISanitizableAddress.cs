@@ -10,7 +10,7 @@ public interface ISanitizableAddress
     string? Building { get; set; }
     string? Floor { get; set; }
     string City { get; set; }
-    string State { get; set; }
-    string ZipCode { get; set; }
+    string StateOrProvince { get; set; }
+    string PostalCode { get; set; }
     string Country { get; set; }
 }

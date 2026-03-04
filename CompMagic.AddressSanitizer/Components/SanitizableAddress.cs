@@ -12,7 +12,7 @@ public class SanitizableAddress : ISanitizableAddress
     public string? Building { get; set; }
     public string? Floor { get; set; }
     public required string City { get; set; }
-    public required string State { get; set; }
-    public required string ZipCode { get; set; }
+    public required string StateOrProvince { get; set; }
+    public required string PostalCode { get; set; }
     public required string Country { get; set; }
 }

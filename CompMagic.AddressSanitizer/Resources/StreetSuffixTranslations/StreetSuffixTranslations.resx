@@ -1,0 +1,688 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ALLEY" xml:space="preserve">
+    <value>ALLEE,ALLY,ALY</value>
+  </data>
+  <data name="ANNEX" xml:space="preserve">
+    <value>ANEX,ANNX,ANX</value>
+  </data>
+  <data name="ARCADE" xml:space="preserve">
+    <value>ARC</value>
+  </data>
+  <data name="AVENUE" xml:space="preserve">
+    <value>AV,AVE,AVEN,AVENU,AVN,AVNUE</value>
+  </data>
+  <data name="BAYOU" xml:space="preserve">
+    <value>BAYOO,BYU</value>
+  </data>
+  <data name="BEACH" xml:space="preserve">
+    <value>BCH</value>
+  </data>
+  <data name="BEND" xml:space="preserve">
+    <value>BND</value>
+  </data>
+  <data name="BLUFF" xml:space="preserve">
+    <value>BLUF,BLF</value>
+  </data>
+  <data name="BLUFFS" xml:space="preserve">
+    <value>BLFS</value>
+  </data>
+  <data name="BOTTOM" xml:space="preserve">
+    <value>BOT,BOTTM,BTM</value>
+  </data>
+  <data name="BOULEVARD" xml:space="preserve">
+    <value>BLVD,BOUL,BOULV,BLD</value>
+  </data>
+  <data name="BRANCH" xml:space="preserve">
+    <value>BRNCH,BR</value>
+  </data>
+  <data name="BRIDGE" xml:space="preserve">
+    <value>BRDGE,BRG</value>
+  </data>
+  <data name="BROOK" xml:space="preserve">
+    <value>BRK</value>
+  </data>
+  <data name="BROOKS" xml:space="preserve">
+    <value>BRKS</value>
+  </data>
+  <data name="BURG" xml:space="preserve">
+    <value>BG</value>
+  </data>
+  <data name="BURGS" xml:space="preserve">
+    <value>BGS</value>
+  </data>
+  <data name="BYPASS" xml:space="preserve">
+    <value>BYPA,BYPAS,BYPS,BYP</value>
+  </data>
+  <data name="CAMP" xml:space="preserve">
+    <value>CMP,CP</value>
+  </data>
+  <data name="CANYON" xml:space="preserve">
+    <value>CANYN,CNYN,CYN</value>
+  </data>
+  <data name="CAPE" xml:space="preserve">
+    <value>CPE</value>
+  </data>
+  <data name="CAUSEWAY" xml:space="preserve">
+    <value>CAUSWA,CSWY</value>
+  </data>
+  <data name="CENTER" xml:space="preserve">
+    <value>CEN,CENT,CENTR,CENTRE,CNTER,CNTR,CTR</value>
+  </data>
+  <data name="CENTERS" xml:space="preserve">
+    <value>CTRS</value>
+  </data>
+  <data name="CIRCLE" xml:space="preserve">
+    <value>CIRC,CIRCL,CRCL,CRCLE,CIR</value>
+  </data>
+  <data name="CIRCLES" xml:space="preserve">
+    <value>CIRS</value>
+  </data>
+  <data name="CLIFF" xml:space="preserve">
+    <value>CLF</value>
+  </data>
+  <data name="CLIFFS" xml:space="preserve">
+    <value>CLFS</value>
+  </data>
+  <data name="CLUB" xml:space="preserve">
+    <value>CLB</value>
+  </data>
+  <data name="COMMON" xml:space="preserve">
+    <value>CMN</value>
+  </data>
+  <data name="COMMONS" xml:space="preserve">
+    <value>CMNS</value>
+  </data>
+  <data name="CORNER" xml:space="preserve">
+    <value>COR</value>
+  </data>
+  <data name="CORNERS" xml:space="preserve">
+    <value>CORS</value>
+  </data>
+  <data name="COURSE" xml:space="preserve">
+    <value>CRSE</value>
+  </data>
+  <data name="COURT" xml:space="preserve">
+    <value>CT</value>
+  </data>
+  <data name="COURTS" xml:space="preserve">
+    <value>CTS</value>
+  </data>
+  <data name="COVE" xml:space="preserve">
+    <value>CV</value>
+  </data>
+  <data name="COVES" xml:space="preserve">
+    <value>CVS</value>
+  </data>
+  <data name="CREEK" xml:space="preserve">
+    <value>CRK</value>
+  </data>
+  <data name="CRESCENT" xml:space="preserve">
+    <value>CRSENT,CRSNT,CRES</value>
+  </data>
+  <data name="CREST" xml:space="preserve">
+    <value>CRST</value>
+  </data>
+  <data name="CROSSING" xml:space="preserve">
+    <value>CRSSNG,XING</value>
+  </data>
+  <data name="CROSSROAD" xml:space="preserve">
+    <value>XRD</value>
+  </data>
+  <data name="CURVE" xml:space="preserve">
+    <value>CURV</value>
+  </data>
+  <data name="DALE" xml:space="preserve">
+    <value>DL</value>
+  </data>
+  <data name="DAM" xml:space="preserve">
+    <value>DM</value>
+  </data>
+  <data name="DIVIDE" xml:space="preserve">
+    <value>DIV,DVD,DV</value>
+  </data>
+  <data name="DRIVE" xml:space="preserve">
+    <value>DR,DRV,DRIV</value>
+  </data>
+  <data name="DRIVES" xml:space="preserve">
+    <value>DRS</value>
+  </data>
+  <data name="ESTATE" xml:space="preserve">
+    <value>EST</value>
+  </data>
+  <data name="ESTATES" xml:space="preserve">
+    <value>ESTS</value>
+  </data>
+  <data name="EXPRESSWAY" xml:space="preserve">
+    <value>EXP,EXPR,EXPRESS,EXPW,EXPWY,EXPY</value>
+  </data>
+  <data name="EXTENSION" xml:space="preserve">
+    <value>EXTN,EXTNSNS,EXT</value>
+  </data>
+  <data name="EXTENSIONS" xml:space="preserve">
+    <value>EXTS</value>
+  </data>
+  <data name="FALLS" xml:space="preserve">
+    <value>FLS</value>
+  </data>
+  <data name="FERRY" xml:space="preserve">
+    <value>FRRY,FRY</value>
+  </data>
+  <data name="FIELD" xml:space="preserve">
+    <value>FLD</value>
+  </data>
+  <data name="FIELDS" xml:space="preserve">
+    <value>FLDS</value>
+  </data>
+  <data name="FLAT" xml:space="preserve">
+    <value>FLT</value>
+  </data>
+  <data name="FLATS" xml:space="preserve">
+    <value>FLTS</value>
+  </data>
+  <data name="FORD" xml:space="preserve">
+    <value>FRD</value>
+  </data>
+  <data name="FORDS" xml:space="preserve">
+    <value>FRDS</value>
+  </data>
+  <data name="FOREST" xml:space="preserve">
+    <value>FRST</value>
+  </data>
+  <data name="FORGE" xml:space="preserve">
+    <value>FORG,FRG</value>
+  </data>
+  <data name="FORGES" xml:space="preserve">
+    <value>FRGS</value>
+  </data>
+  <data name="FORK" xml:space="preserve">
+    <value>FRK</value>
+  </data>
+  <data name="FORKS" xml:space="preserve">
+    <value>FRKS</value>
+  </data>
+  <data name="FORT" xml:space="preserve">
+    <value>FRT,FT</value>
+  </data>
+  <data name="FREEWAY" xml:space="preserve">
+    <value>FREEWY,FRWAY,FRWY,FWY</value>
+  </data>
+  <data name="GARDEN" xml:space="preserve">
+    <value>GARDN,GRDEN,GRDN,GDN</value>
+  </data>
+  <data name="GARDENS" xml:space="preserve">
+    <value>GDNS</value>
+  </data>
+  <data name="GATEWAY" xml:space="preserve">
+    <value>GATEWY,GATWAY,GTWAY,GTWY</value>
+  </data>
+  <data name="GLEN" xml:space="preserve">
+    <value>GLN</value>
+  </data>
+  <data name="GLENS" xml:space="preserve">
+    <value>GLNS</value>
+  </data>
+  <data name="GREEN" xml:space="preserve">
+    <value>GRN</value>
+  </data>
+  <data name="GROVE" xml:space="preserve">
+    <value>GROV,GRV</value>
+  </data>
+  <data name="GROVES" xml:space="preserve">
+    <value>GRVS</value>
+  </data>
+  <data name="HARBOR" xml:space="preserve">
+    <value>HARB,HARBR,HRBOR,HBR</value>
+  </data>
+  <data name="HARBORS" xml:space="preserve">
+    <value>HBRS</value>
+  </data>
+  <data name="HAVEN" xml:space="preserve">
+    <value>HVN</value>
+  </data>
+  <data name="HEIGHTS" xml:space="preserve">
+    <value>HTS</value>
+  </data>
+  <data name="HIGHWAY" xml:space="preserve">
+    <value>HIGHWY,HIWAY,HIWY,HWAY,HWY</value>
+  </data>
+  <data name="HILL" xml:space="preserve">
+    <value>HL</value>
+  </data>
+  <data name="HILLS" xml:space="preserve">
+    <value>HLS</value>
+  </data>
+  <data name="HOLLOW" xml:space="preserve">
+    <value>HLLW,HOLW,HOLWS</value>
+  </data>
+  <data name="INLET" xml:space="preserve">
+    <value>INLT</value>
+  </data>
+  <data name="ISLAND" xml:space="preserve">
+    <value>IS</value>
+  </data>
+  <data name="ISLANDS" xml:space="preserve">
+    <value>ISS</value>
+  </data>
+  <data name="JUNCTION" xml:space="preserve">
+    <value>NCTION,JCTN,JUNCTN,JUNCTON,JCT</value>
+  </data>
+  <data name="JUNCTIONS" xml:space="preserve">
+    <value>JCTS</value>
+  </data>
+  <data name="KEY" xml:space="preserve">
+    <value>KY</value>
+  </data>
+  <data name="KEYS" xml:space="preserve">
+    <value>KYS</value>
+  </data>
+  <data name="KNOLL" xml:space="preserve">
+    <value>KNOL,KNL</value>
+  </data>
+  <data name="KNOLLS" xml:space="preserve">
+    <value>KNLS</value>
+  </data>
+  <data name="LAKE" xml:space="preserve">
+    <value>LK</value>
+  </data>
+  <data name="LAKES" xml:space="preserve">
+    <value>LKS</value>
+  </data>
+  <data name="LANDING" xml:space="preserve">
+    <value>LNDNG,LNDG</value>
+  </data>
+  <data name="LANE" xml:space="preserve">
+    <value>LA,LN</value>
+  </data>
+  <data name="LIGHT" xml:space="preserve">
+    <value>LGT</value>
+  </data>
+  <data name="LIGHTS" xml:space="preserve">
+    <value>LGTS</value>
+  </data>
+  <data name="LOAF" xml:space="preserve">
+    <value>LF</value>
+  </data>
+  <data name="LOCK" xml:space="preserve">
+    <value>LCK</value>
+  </data>
+  <data name="LOCKS" xml:space="preserve">
+    <value>LCKS</value>
+  </data>
+  <data name="LODGE" xml:space="preserve">
+    <value>LDGE,LODG,LDG</value>
+  </data>
+  <data name="LOOP" xml:space="preserve">
+    <value>LP</value>
+  </data>
+  <data name="MANOR" xml:space="preserve">
+    <value>MNR</value>
+  </data>
+  <data name="MANORS" xml:space="preserve">
+    <value>MNRS</value>
+  </data>
+  <data name="MEADOW" xml:space="preserve">
+    <value>MDW</value>
+  </data>
+  <data name="MEADOWS" xml:space="preserve">
+    <value>MEDOWS,MDWS</value>
+  </data>
+  <data name="MILL" xml:space="preserve">
+    <value>ML</value>
+  </data>
+  <data name="MILLS" xml:space="preserve">
+    <value>MLS</value>
+  </data>
+  <data name="MISSION" xml:space="preserve">
+    <value>MSN</value>
+  </data>
+  <data name="MOTORWAY" xml:space="preserve">
+    <value>MTWY</value>
+  </data>
+  <data name="MOUNT" xml:space="preserve">
+    <value>MT</value>
+  </data>
+  <data name="MOUNTAIN" xml:space="preserve">
+    <value>MTN</value>
+  </data>
+  <data name="MOUNTAINS" xml:space="preserve">
+    <value>MTNS</value>
+  </data>
+  <data name="NECK" xml:space="preserve">
+    <value>NCK</value>
+  </data>
+  <data name="ORCHARD" xml:space="preserve">
+    <value>ORCHRD,ORCH</value>
+  </data>
+  <data name="OVAL" xml:space="preserve">
+    <value>OVL</value>
+  </data>
+  <data name="OVERLOOK" xml:space="preserve">
+    <value>OVLK</value>
+  </data>
+  <data name="OVERPASS" xml:space="preserve">
+    <value>OPAS</value>
+  </data>
+  <data name="PARK" xml:space="preserve">
+    <value>PRK</value>
+  </data>
+  <data name="PARKS" xml:space="preserve">
+    <value>PARK</value>
+  </data>
+  <data name="PARKWAY" xml:space="preserve">
+    <value>PARKWY,PKWAY,PKY,PKWY</value>
+  </data>
+  <data name="PARKWAYS" xml:space="preserve">
+    <value>PKWYS</value>
+  </data>
+  <data name="PASSAGE" xml:space="preserve">
+    <value>PSGE</value>
+  </data>
+  <data name="PIKE" xml:space="preserve">
+    <value>PK</value>
+  </data>
+  <data name="PINE" xml:space="preserve">
+    <value>PNE</value>
+  </data>
+  <data name="PINES" xml:space="preserve">
+    <value>PNES</value>
+  </data>
+  <data name="PLACE" xml:space="preserve">
+    <value>PL,PLC</value>
+  </data>
+  <data name="PLAIN" xml:space="preserve">
+    <value>PLN</value>
+  </data>
+  <data name="PLAINS" xml:space="preserve">
+    <value>PLNS</value>
+  </data>
+  <data name="PLAZA" xml:space="preserve">
+    <value>PLZA,PLZ</value>
+  </data>
+  <data name="POINT" xml:space="preserve">
+    <value>PT</value>
+  </data>
+  <data name="POINTS" xml:space="preserve">
+    <value>PTS</value>
+  </data>
+  <data name="PORT" xml:space="preserve">
+    <value>PRT</value>
+  </data>
+  <data name="PORTS" xml:space="preserve">
+    <value>PRTS</value>
+  </data>
+  <data name="PRARIE" xml:space="preserve">
+    <value>PRR,PR</value>
+  </data>
+  <data name="RADIAL" xml:space="preserve">
+    <value>RAD,RADIEL,RADL</value>
+  </data>
+  <data name="RAMP" xml:space="preserve">
+    <value>RMP</value>
+  </data>
+  <data name="RANCH" xml:space="preserve">
+    <value>RNCH,RNCHS</value>
+  </data>
+  <data name="RAPID" xml:space="preserve">
+    <value>RPD</value>
+  </data>
+  <data name="RAPIDS" xml:space="preserve">
+    <value>RPDS</value>
+  </data>
+  <data name="REST" xml:space="preserve">
+    <value>RST</value>
+  </data>
+  <data name="RIDGE" xml:space="preserve">
+    <value>RDGE,RDG</value>
+  </data>
+  <data name="RIDGES" xml:space="preserve">
+    <value>RDGS</value>
+  </data>
+  <data name="RIVER" xml:space="preserve">
+    <value>RVR,RIVR,RIV</value>
+  </data>
+  <data name="ROAD" xml:space="preserve">
+    <value>RD</value>
+  </data>
+  <data name="ROADS" xml:space="preserve">
+    <value>RDS</value>
+  </data>
+  <data name="ROUTE" xml:space="preserve">
+    <value>RTE</value>
+  </data>
+  <data name="SHOAL" xml:space="preserve">
+    <value>SHL</value>
+  </data>
+  <data name="SHOALS" xml:space="preserve">
+    <value>SHLS</value>
+  </data>
+  <data name="SHORE" xml:space="preserve">
+    <value>SHR</value>
+  </data>
+  <data name="SHORES" xml:space="preserve">
+    <value>SHRS</value>
+  </data>
+  <data name="SKYWAY" xml:space="preserve">
+    <value>SKWY</value>
+  </data>
+  <data name="SPRING" xml:space="preserve">
+    <value>SPNG,SPRNG,SPG</value>
+  </data>
+  <data name="SPRINGS" xml:space="preserve">
+    <value>SPGS</value>
+  </data>
+  <data name="SQUARE" xml:space="preserve">
+    <value>SQR,SQRE,SQU,SQ</value>
+  </data>
+  <data name="SQUARES" xml:space="preserve">
+    <value>SQS</value>
+  </data>
+  <data name="STATION" xml:space="preserve">
+    <value>STATN,STN,STA</value>
+  </data>
+  <data name="STRAVENUE" xml:space="preserve">
+    <value>STRAV,STRAVEN,STRAVN,STRVN,STRVNUE,STRA</value>
+    <comment>Unique to Tucson, Arizona</comment>
+  </data>
+  <data name="STREAM" xml:space="preserve">
+    <value>STREME,STRM</value>
+  </data>
+  <data name="STREET" xml:space="preserve">
+    <value>ST,STR,STRT</value>
+  </data>
+  <data name="STREETS" xml:space="preserve">
+    <value>STS</value>
+  </data>
+  <data name="SUMMIT" xml:space="preserve">
+    <value>SUMIT,SUMITT,SMT</value>
+  </data>
+  <data name="TERRACE" xml:space="preserve">
+    <value>TERR,TER</value>
+  </data>
+  <data name="THROUGHWAY" xml:space="preserve">
+    <value>TRWY</value>
+  </data>
+  <data name="TRACE" xml:space="preserve">
+    <value>TRCE</value>
+  </data>
+  <data name="TRACK" xml:space="preserve">
+    <value>TRAK,TRK,TRKS</value>
+  </data>
+  <data name="TRAFFICWAY" xml:space="preserve">
+    <value>TRFY</value>
+  </data>
+  <data name="TRAIL" xml:space="preserve">
+    <value>TRL</value>
+  </data>
+  <data name="TRAILER" xml:space="preserve">
+    <value>TRLR</value>
+  </data>
+  <data name="TUNNEL" xml:space="preserve">
+    <value>TUNL</value>
+  </data>
+  <data name="TURNPIKE" xml:space="preserve">
+    <value>TRNPK,TURNPK,TPKE</value>
+  </data>
+  <data name="UNDERPASS" xml:space="preserve">
+    <value>UPAS</value>
+  </data>
+  <data name="UNION" xml:space="preserve">
+    <value>UN</value>
+  </data>
+  <data name="UNIONS" xml:space="preserve">
+    <value>UNS</value>
+  </data>
+  <data name="VALLEY" xml:space="preserve">
+    <value>VALLY,VLLY,VLY</value>
+  </data>
+  <data name="VALLEYS" xml:space="preserve">
+    <value>VLYS</value>
+  </data>
+  <data name="VIADUCT" xml:space="preserve">
+    <value>VDCT,VIADCT,VIA</value>
+  </data>
+  <data name="VIEW" xml:space="preserve">
+    <value>VW</value>
+  </data>
+  <data name="VIEWS" xml:space="preserve">
+    <value>VWS</value>
+  </data>
+  <data name="VILLAGE" xml:space="preserve">
+    <value>VILL,VILLAG,VILLG,VLG</value>
+  </data>
+  <data name="VILLAGES" xml:space="preserve">
+    <value>VLGS</value>
+  </data>
+  <data name="VILLE" xml:space="preserve">
+    <value>VL</value>
+  </data>
+  <data name="VISTA" xml:space="preserve">
+    <value>VIST,VST,VSTA,VIS</value>
+  </data>
+  <data name="WAY" xml:space="preserve">
+    <value>WY</value>
+  </data>
+  <data name="WELL" xml:space="preserve">
+    <value>WL</value>
+  </data>
+  <data name="WELLS" xml:space="preserve">
+    <value>WLS</value>
+  </data>
+</root>
