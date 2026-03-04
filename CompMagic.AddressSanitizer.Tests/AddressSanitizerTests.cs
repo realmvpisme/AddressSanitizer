@@ -22,10 +22,10 @@ public sealed class AddressSanitizerTests
         _testAddresses.Add(1, new SanitizableAddress
         {
             HouseNumber = "2594 B",
-            Street = "Old Bergman Rd.",
-            City = "Harrison",
+            Street = "Old Wire Rd.",
+            City = "Everton",
             StateOrProvince = "AR",
-            PostalCode = "72601",
+            PostalCode = "72633",
             Country = "us"
         });
 
@@ -172,11 +172,11 @@ public sealed class AddressSanitizerTests
         _testAddresses.Add(15, new SanitizableAddress
         {
             HouseNumber = "39",
-            Street = "Quantock Hills Drive",
-            Unit = "Bella Vista, AR 72715, United States of America",
-            City = "Bella Vista",
+            Street = "Cullen Hills Drive",
+            Unit = "Mountain View, AR 72533, United States of America",
+            City = "Mountain View",
             StateOrProvince = "Arkansas",
-            PostalCode = "72715",
+            PostalCode = "72533",
             Country = "us"
         });
 
@@ -194,7 +194,7 @@ public sealed class AddressSanitizerTests
 
         _testAddresses.Add(17, new SanitizableAddress
         {
-            HouseNumber = "N10560",
+            HouseNumber = "N54287",
             Street = "Water St",
             City = "lomira",
             StateOrProvince = "Wisconsin",
@@ -204,7 +204,7 @@ public sealed class AddressSanitizerTests
 
         _testAddresses.Add(18, new SanitizableAddress
         {
-            Street = "N10560 Water St",
+            Street = "N54287 Water St",
             City = "lomira",
             StateOrProvince = "Wisconsin",
             PostalCode = "53048",
@@ -363,25 +363,25 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "2594 B",
-            Street = "OLD BERGMAN",
+            Street = "OLD WIRE",
             StreetSuffix = "ROAD",
-            City = "HARRISON",
+            City = "EVERTON",
             StateOrProvince = USState.AR,
-            PostalCode = 72601.ToString(),
+            PostalCode = 72633.ToString(),
             Country = Country.US,
-            Formatted = "2594 B OLD BERGMAN ROAD, HARRISON, ARKANSAS 72601, UNITED STATES OF AMERICA"
+            Formatted = "2594 B OLD WIRE ROAD, EVERTON, ARKANSAS 72633, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("2594+B+OLD+BERGMAN+ROAD+HARRISON+ARKANSAS+72601+UNITED+STATES+OF+AMERICA",
+        Assert.AreEqual("2594+B+OLD+WIRE+ROAD+EVERTON+ARKANSAS+72633+UNITED+STATES+OF+AMERICA",
             sanitizedAddress.ToApiQueryString());
         Assert.AreEqual(
             new List<string>
             {
-                "2594", "B", "OLD", "BERGMAN", "ROAD", "HARRISON", "ARKANSAS", "72601", "UNITED", "STATES", "OF",
+                "2594", "B", "OLD", "WIRE", "ROAD", "EVERTON", "ARKANSAS", "72633", "UNITED", "STATES", "OF",
                 "AMERICA"
             }.ToArray(), sanitizedAddress.ToStringArray(), new StringArrayEqualityComparer());
     }
@@ -493,6 +493,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Success_5()
     {
+        //HC denotes USPS "Highway Contract" address which are formatted HC <hc_number> BOX <box_number> <city>, <state>, <zip>.
         var testAddress = _testAddresses.GetValueOrDefault(5);
         var results = _addressSanitizer.TrySanitize(testAddress!.Street, testAddress.City, testAddress.StateOrProvince,
             testAddress.PostalCode, testAddress.Country, out SanitizedAddress? sanitizedAddress);
@@ -765,20 +766,20 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new SanitizedAddress
         {
             HouseNumber = "39",
-            Street = "QUANTOCK HILLS",
+            Street = "CULLEN HILLS",
             StreetSuffix = "DRIVE",
-            City = "BELLA VISTA",
+            City = "MOUNTAIN VIEW",
             StateOrProvince = USState.AR,
-            PostalCode = 72715.ToString(),
+            PostalCode = 72533.ToString(),
             Country = Country.US,
-            Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
+            Formatted = "39 CULLEN HILLS DRIVE, MOUNTAIN VIEW, ARKANSAS 72533, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA",
+        Assert.AreEqual("39+CULLEN+HILLS+DRIVE+MOUNTAIN+VIEW+ARKANSAS+72533+UNITED+STATES+OF+AMERICA",
             sanitizedAddress.ToApiQueryString());
     }
 
@@ -790,20 +791,20 @@ public sealed class AddressSanitizerTests
         var expectedAddress = new ValidatedAddress
         {
             HouseNumber = "39",
-            Street = "QUANTOCK HILLS",
+            Street = "CULLEN HILLS",
             StreetSuffix = "DRIVE",
-            City = "BELLA VISTA",
+            City = "MOUNTAIN VIEW",
             StateOrProvince = USState.AR,
-            PostalCode = 72715.ToString(),
+            PostalCode = 72533.ToString(),
             Country = Country.US,
-            Formatted = "39 QUANTOCK HILLS DRIVE, BELLA VISTA, ARKANSAS 72715, UNITED STATES OF AMERICA"
+            Formatted = "39 CULLEN HILLS DRIVE, MOUNTAIN VIEW, ARKANSAS 72533, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
         Assert.IsNull(results.ErrorMessage);
         Assert.IsNotNull(sanitizedAddress);
         Assert.AreEqual(expectedAddress, sanitizedAddress);
-        Assert.AreEqual("39+QUANTOCK+HILLS+DRIVE+BELLA+VISTA+ARKANSAS+72715+UNITED+STATES+OF+AMERICA",
+        Assert.AreEqual("39+CULLEN+HILLS+DRIVE+MOUNTAIN+VIEW+ARKANSAS+72533+UNITED+STATES+OF+AMERICA",
             sanitizedAddress.ToApiQueryString());
     }
 
@@ -852,14 +853,14 @@ public sealed class AddressSanitizerTests
                 out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
-            HouseNumber = "N10560",
+            HouseNumber = "N54287",
             Street = "WATER",
             StreetSuffix = "STREET",
             City = "LOMIRA",
             StateOrProvince = USState.WI,
             PostalCode = 53048.ToString(),
             Country = Country.US,
-            Formatted = "N10560 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
+            Formatted = "N54287 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
@@ -876,14 +877,14 @@ public sealed class AddressSanitizerTests
                 out SanitizedAddress? sanitizedAddress);
         var expectedAddress = new SanitizedAddress
         {
-            HouseNumber = "N10560",
+            HouseNumber = "N54287",
             Street = "WATER",
             StreetSuffix = "STREET",
             City = "LOMIRA",
             StateOrProvince = USState.WI,
             PostalCode = 53048.ToString(),
             Country = Country.US,
-            Formatted = "N10560 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
+            Formatted = "N54287 WATER STREET, LOMIRA, WISCONSIN 53048, UNITED STATES OF AMERICA"
         };
 
         Assert.IsTrue(results.Success);
@@ -1246,7 +1247,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_NullStreetAddress()
     {
-        var results = _addressSanitizer.TrySanitize(null, "Janesville", "Wisconsin", "53545", "US",
+        var results = _addressSanitizer.TrySanitize(null, "Jellystone Park", "Wyoming", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1256,7 +1257,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_EmptyStreetAddress()
     {
-        var results = _addressSanitizer.TrySanitize(string.Empty, "Janesville", "Wisconsin", "53545", "US",
+        var results = _addressSanitizer.TrySanitize(string.Empty, "Jellystone Park", "Wyoming", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1266,7 +1267,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_StreetAddressWhiteSpace()
     {
-        var results = _addressSanitizer.TrySanitize("  ", "Janesville", "Wisconsin", "53545", "US",
+        var results = _addressSanitizer.TrySanitize("  ", "Jellystone Park", "Wyoming", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1277,7 +1278,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_NullCity()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", null, "Wisconsin", "53545", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", null, "Wyoming", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1287,7 +1288,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_EmptyCity()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", string.Empty, "Wisconsin", "53545", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", string.Empty, "Wyoming", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1298,7 +1299,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_NullCity()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "  ", "Wisconsin", "53545", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "  ", "Wyoming", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1309,7 +1310,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_NullState()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", null, "53545", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", null, "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1319,7 +1320,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_EmptyState()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", string.Empty, "53545", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", string.Empty, "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1329,7 +1330,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_WhiteSpaceState()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "  ", "53545", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "  ", "12348", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1339,7 +1340,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_NullZipcode()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", null, "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", null, "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1349,7 +1350,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_EmptyZipCode()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", string.Empty, "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", string.Empty, "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1359,7 +1360,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_WhiteSpaceZipCode()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "  ", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", "  ", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1369,7 +1370,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_IncompleteZipCode()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "5354", "US",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", "5354", "US",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1379,7 +1380,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizeAddress_Failed_NullCountry()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "53545", null,
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", "12348", null,
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1389,7 +1390,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_EmptyCountry()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "53545", string.Empty,
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", "12348", string.Empty,
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
@@ -1399,7 +1400,7 @@ public sealed class AddressSanitizerTests
     [TestMethod]
     public void SanitizedAddress_Failed_WhiteSpaceCountry()
     {
-        var results = _addressSanitizer.TrySanitize("927 Walker St.", "Janesville", "Wisconsin", "53545", "  ",
+        var results = _addressSanitizer.TrySanitize("4101 Ranger Rd.", "Jellystone Park", "Wyoming", "12348", "  ",
             out SanitizedAddress? sanitizedAddress);
         Assert.IsFalse(results.Success);
         Assert.IsNotNull(results.ErrorMessage);
