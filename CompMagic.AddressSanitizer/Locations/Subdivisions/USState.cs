@@ -2,10 +2,8 @@
 #pragma warning disable CA2211
 namespace CompMagic.AddressSanitizer.Locations.Subdivisions;
 
-public class USState : SubLocation
+public class USState(int id, string code, string name) : StateOrProvince(id, code, name)
 {
-    public USState(int id, string code, string name) : base(id, code, name, Country.US) { }
-
     public static USState AL = new(1, nameof(AL), "Alabama");
     public static USState AK = new(2, nameof(AK), "Alaska");
     public static USState AZ = new(3, nameof(AZ), "Arizona");

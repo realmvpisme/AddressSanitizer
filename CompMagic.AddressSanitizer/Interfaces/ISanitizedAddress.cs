@@ -15,7 +15,7 @@ public interface ISanitizedAddress
     string? Building { get; set; }
     int? Floor { get; set; }
     string City { get; set; }
-    SubLocation StateOrProvince { get; set; }
+    StateOrProvince StateOrProvince { get; set; }
     string PostalCode { get; set; }
     Country Country { get; set; }
     string Formatted { get; set; }

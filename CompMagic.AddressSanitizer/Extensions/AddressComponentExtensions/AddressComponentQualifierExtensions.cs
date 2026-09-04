@@ -35,11 +35,11 @@ public static class AddressComponentQualifierExtensions
 
     }
 
-    public static bool IsStateOrProvince<T>(this ParseableAddressComponent? currentSourceComponent) where T : SubLocation => isLocation<T>(currentSourceComponent);
+    public static bool IsStateOrProvince<T>(this ParseableAddressComponent? currentSourceComponent) where T : StateOrProvince=> isLocation<T>(currentSourceComponent);
 
     public static bool IsMultiPartCountry(this ParseableAddressComponent? currentSourceComponent) => isSplitComponentLocation<Country>(currentSourceComponent);
 
-    public static bool IsMultiPartStateOrProvince<T>(this ParseableAddressComponent? currentSourceComponent) where T : SubLocation => isSplitComponentLocation<T>(currentSourceComponent);
+    public static bool IsMultiPartStateOrProvince<T>(this ParseableAddressComponent? currentSourceComponent) where T : StateOrProvince => isSplitComponentLocation<T>(currentSourceComponent);
 
     public static bool ValueEquals(this ParseableAddressComponent? addressComponent, string? matchValue)
     {

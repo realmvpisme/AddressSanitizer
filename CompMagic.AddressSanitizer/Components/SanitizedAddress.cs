@@ -17,7 +17,7 @@ public class SanitizedAddress : ISanitizedAddress
     public string? Building { get; set; }
     public int? Floor { get; set; }
     public string City { get; set; }
-    public SubLocation StateOrProvince { get; set; }
+    public StateOrProvince StateOrProvince { get; set; }
 
     public string PostalCode { get; set; }
     public Country Country { get; set; }
